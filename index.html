@@ -752,7 +752,7 @@ function renderList(){
   const wip=cnt[1]+cnt[2];$('progtxt').textContent=cnt[3]?cnt[3]+' maîtrisée'+(cnt[3]>1?'s':''):wip?wip+' en cours':'À toi de jouer';
   $('legend').innerHTML='';[[2,'en solo'],[1,'chœurs'],[0,'à découvrir']].forEach(([v,l])=>{const sp=document.createElement('span');sp.textContent=cnt[v]+' '+l;$('legend').append(sp)});
   $('count').textContent=`${rows.length} chanson${rows.length>1?'s':''}${q?' trouvée'+(rows.length>1?'s':''):''} · touche le statut pour le changer`;
-  $('addSong').hidden=!profOn();
+  $('addSong').hidden=!profOK;
   const ul=$('list');ul.innerHTML='';
   if(!rows.length){const li=document.createElement('li');li.className='empty';li.style.border='0';li.textContent=q?'Aucune chanson ne correspond.':{done:'Pas encore de chanson maîtrisée. Ça viendra !',wip:'Aucune chanson en cours. Pioche-en une pour commencer.',new:'Tu as déjà essayé toutes les chansons de ce niveau. Bravo !',all:'Aucune chanson.'}[filt];ul.append(li);return}
   rows.forEach(s=>{
@@ -837,7 +837,7 @@ $('e-reset').onclick=async()=>{const b=$('e-reset');if(b.dataset.c!=='1'){b.data
 /* Ajouter une chanson (mode prof) : stockée dans edits/{slug} avec add:true et ses niveaux. */
 let nLines=[],nFlags=[],nLv=new Set(),addReturn=null;
 function nLvRender(){const box=$('n-lvls');box.replaceChildren(...DATA.levels.filter(l=>l.id!=='tout').map(L=>{const b=document.createElement('button');b.type='button';const k=document.createElement('span');k.className='knot';k.style.background=knotBg(L);b.append(k,L.name);b.setAttribute('aria-pressed',nLv.has(L.id));b.onclick=()=>{nLv.has(L.id)?nLv.delete(L.id):nLv.add(L.id);b.setAttribute('aria-pressed',nLv.has(L.id))};return b}))}
-function openAdd(){if(!profOn()||!DATA)return;addReturn=document.activeElement;['n-t','n-x','n-yt'].forEach(i=>{$(i).value='';$(i).removeAttribute('aria-invalid')});$('n-err').hidden=true;
+function openAdd(){if(!profOK||!DATA)return;addReturn=document.activeElement;['n-t','n-x','n-yt'].forEach(i=>{$(i).value='';$(i).removeAttribute('aria-invalid')});$('n-err').hidden=true;
   nLv=new Set([level==='tout'?'debutants':level]);nLvRender();nLines=[];nFlags=[];choRender($('n-prev'),[],[]);
   $('addsong').hidden=false;$('addsong').scrollTop=0;document.body.style.overflow='hidden';$('n-t').focus()}
 function closeAdd(){if($('addsong').hidden)return;$('addsong').hidden=true;document.body.style.overflow='';addReturn&&addReturn.focus&&addReturn.focus()}
@@ -1116,7 +1116,7 @@ loadLocal().finally(()=>fetch('songs.json').then(r=>r.json()).then(d=>{
   renderGuide();renderToques();
   $('load').remove();applyLevel();route();if(!store.get('onb',0))openOnb();
 }).catch(()=>{$('load').textContent='Impossible de charger les chansons. Vérifie ta connexion puis recharge la page.'}));
-if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}catch(e){}}
 }
 </script>
 <script type="module">
