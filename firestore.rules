@@ -1,0 +1,34 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Compte du prof : on compare l'empreinte SHA-256 de son email (jamais écrit en clair ici),
+    // et l'email doit être vérifié (c'est le cas avec Google).
+    function isProf() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && hashing.sha256(request.auth.token.email.lower()).toHexString().lower()
+           == '87ca741c0664be5ba4bf85ffa90902a1778067de784f654bdb2a14ee0c685d40';
+    }
+
+    // Progression de chaque élève : lui seul peut la lire et l'écrire.
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Refrains enregistrés par le prof : tout le monde écoute, seul le prof publie ou supprime.
+    match /refrains/{id} {
+      allow read: if true;
+      allow write: if isProf();
+    }
+    match /meta/refrains {
+      allow read: if true;
+      allow write: if isProf();
+    }
+
+    // Tout le reste est fermé.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

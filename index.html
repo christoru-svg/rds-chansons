@@ -262,6 +262,12 @@ nav.tabs .kb{position:relative;flex:1;max-width:120px;margin:0 4px;display:flex}
 .acct span{display:block;font-size:14px;color:var(--soft);line-height:1.4}
 .acct .big{grid-column:1/-1;margin-top:10px;min-height:48px;font-size:16px}
 .acct+.dopts{margin-top:12px}
+.acct .av.on{background:var(--c1,#d7261e);color:#fff;font:800 24px 'Big Shoulders Display',sans-serif}
+.acct .acta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acct .acta .ghost{min-height:44px}
+.acct .warn{grid-column:1/-1;margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--raise);font-size:14px;color:var(--ink);line-height:1.4}
+.acct .warn .link{min-height:auto;padding:0;font-size:14px}
+.auth[aria-busy=true] .ain{opacity:.6;pointer-events:none}
 .auth{position:fixed;inset:0;z-index:35;background:var(--bg);overflow-y:auto;padding-bottom:env(safe-area-inset-bottom,0px)}
 .abar{position:sticky;top:0;display:flex;justify-content:flex-end;padding:max(10px,env(safe-area-inset-top,0px)) 16px 0}
 .ain{max-width:420px;margin:0 auto;padding:0 20px 32px;display:flex;flex-direction:column}
@@ -415,8 +421,10 @@ nav.tabs .kb{position:relative;flex:1;max-width:120px;margin:0 4px;display:flex}
     <section class="view" id="v-profil" hidden>
       <div class="acct">
         <div class="av" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
-        <div><b>Tu n’es pas connecté·e</b><span>Crée un compte pour retrouver tes chansons et ta progression sur tous tes appareils.</span></div>
+        <div><b id="acc-t">Tu n’es pas connecté·e</b><span id="acc-s">Crée un compte pour retrouver tes chansons et ta progression sur tous tes appareils.</span></div>
         <button class="big wide" id="openAuth">Se connecter ou créer un compte</button>
+        <p class="warn" id="acc-verify" hidden>Confirme ton adresse avec le lien reçu par email. <button class="link" id="acc-resend">Renvoyer le lien</button></p>
+        <div class="acta" id="acc-acts" hidden><button class="ghost sm" id="logout">Se déconnecter</button></div>
       </div>
       <div class="dopts">
         <label class="dline"><span>Mon prénom</span><input class="field" id="pname" type="text" maxlength="30" placeholder="Ton prénom" autocomplete="given-name"></label>
@@ -425,7 +433,7 @@ nav.tabs .kb{position:relative;flex:1;max-width:120px;margin:0 4px;display:flex}
       <h2 class="sech">Mon parcours</h2>
       <p class="note" id="p-intro"></p>
       <div class="dopts" id="p-stats"></div>
-      <p class="note">Ta progression reste sur ce téléphone, personne d’autre ne la voit.</p>
+      <p class="note" id="p-priv">Ta progression reste sur ce téléphone, personne d’autre ne la voit.</p>
     </section>
     <section class="view" id="v-parametres" hidden>
       <h2 class="sech">Affichage</h2>
@@ -441,9 +449,9 @@ nav.tabs .kb{position:relative;flex:1;max-width:120px;margin:0 4px;display:flex}
       <h2 class="sech">Mode prof</h2>
       <div class="dopts">
         <label class="dline"><span>Enregistrer les refrains depuis l’appli</span><input type="checkbox" id="profMode" class="sw"></label>
-        <div class="dline"><span class="note">Mes enregistrements sur cet appareil</span><b id="recCount">0</b></div>
+        <div class="dline"><span class="note">Refrains en ligne</span><b id="recCount">0</b></div>
       </div>
-      <p class="note">Un bouton « Enregistrer le refrain » apparaît sur la page de chaque chanson. Une fois l’appli sur Firebase, ce mode sera réservé à ton compte prof et les refrains seront envoyés en ligne pour tous les élèves.</p>
+      <p class="note">Un bouton « Enregistrer le refrain » apparaît sur la page de chaque chanson. Quand tu valides, le refrain est mis en ligne tout de suite pour tous les élèves.</p>
       </div>
       <h2 class="sech">Mes données</h2>
       <div class="dopts">
@@ -531,7 +539,8 @@ function pool(){
 if(!status){status={};for(const n of store.get('known',[]))status[n]=2;store.set('status',status)}
 const ST=[{l:'Pas encore essayée',c:'Pas essayée',d:'Je ne l’ai pas encore travaillée'},{l:'Je connais les chœurs',c:'Chœurs',d:'Je réponds au refrain dans la roda'},{l:'Je peux la chanter en solo',c:'Solo',d:'Je chante les couplets tout seul'},{l:'Je la maîtrise',c:'Maîtrisée',d:'Je peux la lancer et la tenir dans la roda'}];
 const st=s=>status[norm(s.t)]||0;
-function setSt(s,v){const n=norm(s.t);if(v)status[n]=v;else delete status[n];store.set('status',status)}
+function setSt(s,v){const n=norm(s.t);if(v)status[n]=v;else delete status[n];store.set('status',status);touch()}
+function touch(){store.set('at',Date.now());window.FB&&window.FB.push&&window.FB.push()}
 const ladder=(s,after)=>{const b=document.createElement('button');b.className='ladder';const v=st(s);b.dataset.v=v;b.innerHTML=[1,2,3].map(i=>'<i'+(i<=v?' class="on"':'')+'></i>').join('');const e=document.createElement('em');e.textContent=ST[v].c;b.append(e);b.setAttribute('aria-label','Statut : '+ST[v].l+'. Changer');b.onclick=ev=>{ev.stopPropagation();openPicker(s,after)};return b};
 const meter=v=>'<span class="meter" aria-hidden="true">'+[1,2,3].map(i=>'<i'+(i<=v?' class="on"':'')+'></i>').join('')+'</span>';
 function chip(s,after){const b=document.createElement('button');b.className='stchip';const v=st(s);b.dataset.v=v;b.innerHTML=meter(v);const t=document.createElement('span');t.textContent=ST[v].c;b.append(t);b.setAttribute('aria-label','Statut : '+ST[v].l+'. Changer');b.onclick=e=>{e.stopPropagation();openPicker(s,after)};return b}
@@ -551,7 +560,7 @@ function renderLevels(){
     const b=document.createElement('button');b.className='lv';b.setAttribute('aria-pressed',L.id===level);
     const k=document.createElement('span');k.className='knot';k.style.background=knotBg(L);
     const t=document.createElement('span');const bb=document.createElement('b');bb.textContent=L.name;const sm=document.createElement('small');sm.textContent=L.cord+' · '+L.songs.length;t.append(bb,sm);
-    b.append(k,t);b.onclick=()=>{level=L.id;store.set('level',level);applyLevel();closeLv();if(document.body.dataset.view==='profil')renderProfil()};$('levels').append(b);
+    b.append(k,t);b.onclick=()=>{level=L.id;store.set('level',level);touch();applyLevel();closeLv();if(document.body.dataset.view==='profil')renderProfil()};$('levels').append(b);
   });
 }
 function applyLevel(){
@@ -634,17 +643,26 @@ const profOn=()=>profOK&&prof;
 const idb=(()=>{let db=null;const open=()=>db||(db=new Promise((ok,ko)=>{try{const r=indexedDB.open('roda',1);r.onupgradeneeded=()=>r.result.createObjectStore('refrains');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}}));
   const tx=(m,f)=>open().then(d=>new Promise((ok,ko)=>{const t=d.transaction('refrains',m),st=t.objectStore('refrains'),q=f(st);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)}));
   return{all:()=>open().then(d=>new Promise(ok=>{const out={},t=d.transaction('refrains'),c=t.objectStore('refrains').openCursor();c.onsuccess=()=>{const k=c.result;if(k){out[k.key]=k.value;k.continue()}else ok(out)}})),put:(k,v)=>tx('readwrite',st=>st.put(v,k)),del:k=>tx('readwrite',st=>st.delete(k))}})();
-const srcOf=s=>s&&(LOC[norm(s.t)]||s.a)||'';
-async function loadLocal(){try{const all=await idb.all();for(const k in all)LOC[k]=URL.createObjectURL(all[k])}catch(e){}$('recCount').textContent=Object.keys(LOC).length}
-async function uploadRefrain(s,blob){/* TODO Firebase : envoyer blob vers Storage, puis enregistrer l'URL dans la chanson. */await idb.put(norm(s.t),blob);if(LOC[norm(s.t)])URL.revokeObjectURL(LOC[norm(s.t)]);LOC[norm(s.t)]=URL.createObjectURL(blob)}
+const REM={};const slugOf=s=>norm(s.t).replace(/ /g,'-');
+const srcOf=s=>s&&(LOC[norm(s.t)]||REM[slugOf(s)]||s.a)||'';
+const recTotal=()=>new Set([...Object.keys(REM),...Object.keys(LOC).map(k=>k.replace(/ /g,'-'))]).size;
+function setRemote(list){for(const k in REM)delete REM[k];for(const k in list||{})REM[k]='fb:'+k+':'+list[k];$('recCount').textContent=recTotal();if(DATA){renderDeal(false);renderList();if(current){setupPlayer(current);recSetup(current)}}}
+async function loadLocal(){try{const all=await idb.all();for(const k in all)LOC[k]=URL.createObjectURL(all[k])}catch(e){}$('recCount').textContent=recTotal()}
+async function uploadRefrain(s,blob){
+  if(!window.FB||!profOK)throw new Error('offline');
+  if(blob.size>950000)throw new Error('big');
+  await window.FB.putRefrain(slugOf(s),s.t,blob);
+  const k=norm(s.t);if(LOC[k]){URL.revokeObjectURL(LOC[k]);delete LOC[k];idb.del(k).catch(()=>{})}
+}
 let rec=null,recBlob=null,recT0=0,recTick=null,recStream=null,recCtx=null,recRaf=null;
 function recState(st,hint){$('rec').dataset.st=st;if(hint!=null)$('r-hint').textContent=hint;$('r-err').hidden=true}
 function recErr(m){$('r-err').textContent=m;$('r-err').hidden=false}
 function recSetup(s){
   $('rec').hidden=!profOn();if(!profOn())return;
-  const has=!!LOC[norm(s.t)];recBlob=null;$('r-audio').removeAttribute('src');
-  if(has){$('r-audio').src=LOC[norm(s.t)];recState('saved','Refrain enregistré sur cet appareil. Il sera mis en ligne pour les élèves avec Firebase.')}
-  else recState('idle',s.a?'Un refrain existe déjà : ton nouvel enregistrement le remplacera sur cet appareil.':'Chante le refrain tel que tu le lances dans la roda, 10 à 30 secondes.');
+  const has=!!LOC[norm(s.t)];recBlob=null;$('r-audio').removeAttribute('src');if(!has&&REM[slugOf(s)])$('r-audio').src=auBlobs[REM[slugOf(s)]]||'';
+  if(has){$('r-audio').src=LOC[norm(s.t)];recState('saved','Ancien enregistrement resté sur cet appareil. Enregistre-le à nouveau pour le mettre en ligne.')}
+  else if(REM[slugOf(s)])recState('saved','Refrain en ligne : tous les élèves peuvent l’écouter.');
+  else recState('idle',s.a?'Un refrain existe déjà : ton nouvel enregistrement le remplacera pour tous les élèves.':'Chante le refrain tel que tu le lances dans la roda, 10 à 30 secondes.');
 }
 function recStopAll(){clearInterval(recTick);cancelAnimationFrame(recRaf);if(recStream)recStream.getTracks().forEach(t=>t.stop());recStream=null;if(recCtx){recCtx.close().catch(()=>{});recCtx=null}}
 function recReset(){if(rec&&rec.state!=='inactive'){rec.onstop=null;rec.stop()}rec=null;recStopAll()}
@@ -654,7 +672,7 @@ async function recStart(){
   try{recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}
   catch(e){recErr(e&&e.name==='NotAllowedError'?'Le micro est refusé. Autorise-le dans les réglages du navigateur, puis réessaie.':'Micro indisponible ici. L’enregistrement marchera sur le site publié (Firebase) ou sur ton ordinateur.');return}
   const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
-  const chunks=[];rec=new MediaRecorder(recStream,type?{mimeType:type,audioBitsPerSecond:64000}:undefined);
+  const chunks=[];rec=new MediaRecorder(recStream,type?{mimeType:type,audioBitsPerSecond:48000}:undefined);
   rec.ondataavailable=e=>e.data&&e.data.size&&chunks.push(e.data);
   rec.onstop=()=>{recStopAll();recBlob=new Blob(chunks,{type:rec.mimeType||type||'audio/webm'});$('r-audio').src=URL.createObjectURL(recBlob);recState('review','Réécoute. Si ça te va, valide ; sinon recommence.')};
   rec.start(250);recT0=Date.now();recState('rec','Enregistrement en cours… Chante !');
@@ -668,9 +686,15 @@ function recStop(){if(rec&&rec.state==='recording')rec.stop()}
 $('r-start').onclick=recStart;$('r-stop').onclick=recStop;
 $('r-redo').onclick=()=>{recBlob=null;$('r-audio').pause();recStart()};
 $('r-new').onclick=()=>{$('r-audio').pause();recStart()};
-$('r-save').onclick=async()=>{if(!recBlob||!current)return;$('r-audio').pause();try{await uploadRefrain(current,recBlob);$('recCount').textContent=Object.keys(LOC).length;toast('Refrain enregistré');auKey=null;setupPlayer(current);recSetup(current);renderDeal(false)}catch(e){recErr('Impossible d’enregistrer sur cet appareil (mémoire pleine ou navigation privée ?).')}};
+$('r-save').onclick=async()=>{if(!recBlob||!current)return;$('r-audio').pause();const b=$('r-save');b.disabled=true;const was=b.textContent;b.textContent='Envoi…';
+  try{await uploadRefrain(current,recBlob);toast('Refrain mis en ligne');auKey=null}
+  catch(e){recErr(e&&e.message==='big'?'Enregistrement trop long : garde le refrain seul, 40 secondes maximum.':e&&e.message==='offline'?'Connecte-toi avec ton compte prof pour mettre le refrain en ligne.':'Envoi impossible. Vérifie ta connexion et réessaie.')}
+  finally{b.disabled=false;b.textContent=was}};
 $('r-del').onclick=async()=>{if(!current)return;const k=norm(current.t);if($('r-del').dataset.c!=='1'){$('r-del').dataset.c='1';$('r-del').textContent='Confirmer la suppression';setTimeout(()=>{$('r-del').dataset.c='';$('r-del').textContent='Supprimer'},4000);return}
-  $('r-del').dataset.c='';$('r-del').textContent='Supprimer';await idb.del(k).catch(()=>{});if(LOC[k]){if(auKey===LOC[k]){AU.pause();auKey=null}URL.revokeObjectURL(LOC[k]);delete LOC[k]}$('recCount').textContent=Object.keys(LOC).length;toast('Enregistrement supprimé');setupPlayer(current);recSetup(current);renderDeal(false)};
+  $('r-del').dataset.c='';$('r-del').textContent='Supprimer';
+  if(auKey===srcOf(current)){AU.pause();auKey=null}
+  try{if(REM[slugOf(current)]){if(!window.FB||!profOK)throw 0;await window.FB.delRefrain(slugOf(current))}}catch(e){recErr('Suppression impossible. Vérifie ta connexion.');return}
+  await idb.del(k).catch(()=>{});if(LOC[k]){URL.revokeObjectURL(LOC[k]);delete LOC[k]}$('recCount').textContent=recTotal();toast('Refrain supprimé');setupPlayer(current);recSetup(current);renderDeal(false)};
 $('profMode').checked=prof;$('profMode').onchange=e=>{prof=e.target.checked;store.set('prof',prof);toast(prof?'Mode prof activé':'Mode prof désactivé')};
 const PLAYSVG='<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.5-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1.2"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.2"/></svg>';
 const AU=new Audio();AU.preload='none';try{AU.preservesPitch=true;AU.webkitPreservesPitch=true}catch(e){}
@@ -684,7 +708,7 @@ async function playSong(s){
   if(!srcOf(s)||auBusy)return;
   if(auKey===srcOf(s)){if(AU.paused){AU.playbackRate=auRate;AU.play().catch(()=>{})}else AU.pause();return}
   AU.pause();auKey=srcOf(s);auBusy=true;document.querySelectorAll('[data-au="'+CSS.escape(srcOf(s))+'"]').forEach(b=>b.setAttribute('aria-busy','true'));
-  try{if(!auBlobs[srcOf(s)]){const r=await fetch(srcOf(s));if(!r.ok)throw 0;auBlobs[srcOf(s)]=URL.createObjectURL(await r.blob())}AU.src=auBlobs[srcOf(s)];AU.playbackRate=auRate;await AU.play()}
+  try{const src=srcOf(s);if(!auBlobs[src]){let bl;if(src.startsWith('fb:')){if(!window.FB)throw 0;bl=await window.FB.getRefrain(src.split(':')[1])}else{const r=await fetch(src);if(!r.ok)throw 0;bl=await r.blob()}auBlobs[src]=URL.createObjectURL(bl)}AU.src=auBlobs[srcOf(s)];AU.playbackRate=auRate;await AU.play()}
   catch(e){auKey=null;toast('Impossible de lire l’enregistrement. Vérifie ta connexion.')}
   finally{auBusy=false;document.querySelectorAll('[aria-busy]').forEach(b=>b.removeAttribute('aria-busy'));syncAU()}
 }
@@ -771,7 +795,7 @@ function renderProfil(){
   const box=$('p-stats');box.innerHTML='';
   [[3,'Je la maîtrise'],[2,'Je peux la chanter en solo'],[1,'Je connais les chœurs']].forEach(([v,l])=>{const d=document.createElement('div');d.className='stat';d.innerHTML=meter(v);const t=document.createElement('span');t.textContent=l;const b=document.createElement('b');b.textContent=cnt[v];d.append(t,b);box.append(d)});
 }
-$('pname').oninput=e=>store.set('name',e.target.value.trim());
+$('pname').oninput=e=>{store.set('name',e.target.value.trim());touch()};
 $('plevel').onclick=openLv;
 function renderSet(){
   const t=store.get('theme','auto');$('theme').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-checked',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});
@@ -782,7 +806,7 @@ $('fsm').onclick=()=>{fs=Math.max(15,fs-2);store.set('fs',fs);renderSet()};
 $('fsp').onclick=()=>{fs=Math.min(34,fs+2);store.set('fs',fs);renderSet()};
 $('skipSet').onchange=e=>{$('skipKnown').checked=e.target.checked;store.set('skip',e.target.checked)};
 $('reset').onclick=()=>{const r=$('reset');if(!r.dataset.c){r.dataset.c='1';r.textContent='Confirmer';clearTimeout(r.h);r.h=setTimeout(()=>{r.dataset.c='';r.textContent='Effacer'},4000);return}
-  status={};store.set('status',status);store.set('draws',{});r.dataset.c='';r.textContent='Effacé';toast('Statuts et tirages effacés');renderList();showDeal();};
+  status={};store.set('status',status);store.set('draws',{});touch();r.dataset.c='';r.textContent='Effacé';toast('Statuts et tirages effacés');renderList();showDeal();};
 
 let authReturn=null;
 function openAuth(mode){const a=$('auth');a.dataset.mode=mode||'in';$('a-err').hidden=true;a.querySelectorAll('input').forEach(i=>i.removeAttribute('aria-invalid'));$('a-pass').autocomplete=a.dataset.mode==='up'?'new-password':'current-password';authReturn=document.activeElement;a.hidden=false;a.scrollTop=0;document.body.style.overflow='hidden';$('a-google').focus()}
@@ -791,16 +815,38 @@ $('openAuth').onclick=()=>openAuth('in');
 $('a-close').onclick=closeAuth;$('a-skip').onclick=closeAuth;
 $('a-switch').onclick=()=>{const a=$('auth');a.dataset.mode=a.dataset.mode==='in'?'up':'in';$('a-err').hidden=true;$('a-pass').autocomplete=a.dataset.mode==='up'?'new-password':'current-password'};
 $('a-eye').onclick=()=>{const i=$('a-pass'),on=i.type==='password';i.type=on?'text':'password';$('a-eye').setAttribute('aria-pressed',on);$('a-eye').setAttribute('aria-label',on?'Masquer le mot de passe':'Afficher le mot de passe')};
-$('a-google').onclick=()=>toast('Connexion Google : bientôt disponible');
-$('a-forgot').onclick=()=>{const m=$('a-mail').value.trim();toast(m?'Un lien sera envoyé à cette adresse (bientôt disponible)':'Entre d’abord ton email')};
+const AERR={'auth/invalid-credential':'Email ou mot de passe incorrect.','auth/wrong-password':'Email ou mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet email. Crée un compte.','auth/invalid-email':'Vérifie ton adresse email.','auth/email-already-in-use':'Un compte existe déjà avec cet email. Connecte-toi.','auth/weak-password':'Mot de passe trop faible : 8 caractères minimum.','auth/too-many-requests':'Trop d’essais. Attends quelques minutes puis réessaie.','auth/network-request-failed':'Pas de connexion internet.','auth/popup-blocked':'La fenêtre Google a été bloquée. Autorise les fenêtres pour ce site, ou utilise ton email.','auth/operation-not-supported-in-this-environment':'Google ne marche pas dans ce mode. Ouvre le site dans Safari ou Chrome, ou utilise ton email.','auth/unauthorized-domain':'Connexion pas encore autorisée sur ce site.','auth/operation-not-allowed':'Ce mode de connexion n’est pas encore activé.'};
+function authErr(e){const c=e&&e.code||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;$('a-err').textContent=AERR[c]||'Connexion impossible. Réessaie dans un instant.';$('a-err').hidden=false}
+async function authRun(f){if(!window.FB){$('a-err').textContent='Connexion en cours de chargement, réessaie dans un instant.';$('a-err').hidden=false;return}
+  $('a-err').hidden=true;$('auth').setAttribute('aria-busy','true');try{const msg=await f(window.FB);closeAuth();toast(msg||'Tu es connecté·e')}catch(e){authErr(e)}finally{$('auth').removeAttribute('aria-busy')}}
+$('a-google').onclick=()=>authRun(F=>F.google());
+$('a-forgot').onclick=async()=>{const m=$('a-mail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){$('a-err').textContent='Entre d’abord ton email, puis appuie sur « Mot de passe oublié ».';$('a-err').hidden=false;$('a-mail').focus();return}
+  if(!window.FB)return;try{await window.FB.reset(m)}catch(e){if(e&&e.code&&e.code!=='auth/user-not-found'){authErr(e);return}}$('a-err').hidden=true;toast('Si un compte existe, un lien t’a été envoyé par email')};
 $('a-form').onsubmit=e=>{e.preventDefault();
   const up=$('auth').dataset.mode==='up',m=$('a-mail'),pw=$('a-pass'),err=[];
   [m,pw,$('a-name')].forEach(i=>i.removeAttribute('aria-invalid'));
   if(up&&!$('a-name').value.trim()){err.push('Ajoute ton prénom.');$('a-name').setAttribute('aria-invalid','true')}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.value.trim())){err.push('Vérifie ton adresse email.');m.setAttribute('aria-invalid','true')}
   if(pw.value.length<8){err.push('Le mot de passe doit faire au moins 8 caractères.');pw.setAttribute('aria-invalid','true')}
-  $('a-err').textContent=err.join(' ');$('a-err').hidden=!err.length;
-  if(!err.length)toast(up?'Création de compte : bientôt disponible':'Connexion : bientôt disponible');
+  $('a-err').textContent=err.join(' ');$('a-err').hidden=!err.length;if(err.length)return;
+  const mail=m.value.trim(),pass=pw.value,name=$('a-name').value.trim();
+  authRun(async F=>{if(up){await F.signUp(name,mail,pass);if(name){store.set('name',name);touch()}pw.value='';return 'Compte créé. Confirme ton email avec le lien reçu.'}await F.signIn(mail,pass);pw.value=''});
+};
+function renderAcct(){const u=user;$('openAuth').hidden=!!u;$('acc-acts').hidden=!u;
+  const pwOnly=u&&u.providerData&&u.providerData.every(p=>p.providerId==='password');$('acc-verify').hidden=!(u&&pwOnly&&!u.emailVerified);
+  const av=document.querySelector('.acct .av');
+  if(u){const nm=store.get('name','')||u.displayName||'';$('acc-t').textContent=nm||'Connecté·e';$('acc-s').textContent=u.email||'';av.classList.add('on');av.textContent=(nm||u.email||'?').trim()[0].toUpperCase();$('p-priv').textContent='Ta progression est sauvegardée sur ton compte. Personne d’autre ne la voit.'}
+  else{$('acc-t').textContent='Tu n’es pas connecté·e';$('acc-s').textContent='Crée un compte pour retrouver tes chansons et ta progression sur tous tes appareils.';av.classList.remove('on');av.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';$('p-priv').textContent='Ta progression reste sur ce téléphone, personne d’autre ne la voit.'}}
+$('logout').onclick=async()=>{if(!window.FB)return;await window.FB.out();toast('Tu es déconnecté·e')};
+$('acc-resend').onclick=async()=>{try{await window.FB.verify();toast('Lien renvoyé, regarde tes emails')}catch(e){toast(AERR[e&&e.code]||'Envoi impossible pour le moment')}};
+/* Pont avec Firebase (script module plus bas). */
+window.RODA={
+  onUser:async u=>{await setUser(u);renderAcct();if(document.body.dataset.view==='profil')renderProfil()},
+  local:()=>({status,name:store.get('name',''),level,at:store.get('at',0)}),
+  apply:d=>{if(!d)return;if(d.status&&typeof d.status==='object'){status=d.status;store.set('status',status)}if(typeof d.name==='string')store.set('name',d.name);if(d.level&&DATA&&DATA.levels.some(l=>l.id===d.level)){level=d.level;store.set('level',level);applyLevel()}store.set('at',d.at||Date.now());if(DATA){renderList();renderDeal(false);if(document.body.dataset.view==='profil')renderProfil();if(current)syncSt()}renderAcct()},
+  merge:d=>{const s={...(d&&d.status||{})};for(const k in status)s[k]=Math.max(s[k]||0,status[k]);return{status:s,name:store.get('name','')||d&&d.name||'',level:store.get('level',null)||d&&d.level||level,at:Date.now()}},
+  synced:uid=>store.get('uid','')===uid,markSynced:uid=>store.set('uid',uid),
+  refrains:setRemote
 };
 const VIEWS={piocher:['Pour le prochain cours',''],chansons:['Mes chansons',''],toques:['Les toques','Les sons et les rythmes du berimbau'],guide:['Le guide','Types de chansons et prononciation'],profil:['Mon profil','Ta progression et ton niveau'],parametres:['Paramètres','Affichage, tirage et données']};
 function route(){
@@ -839,6 +885,45 @@ loadLocal().finally(()=>fetch('songs.json').then(r=>r.json()).then(d=>{
 }).catch(()=>{$('load').textContent='Impossible de charger les chansons. Vérifie ta connexion puis recharge la page.'}));
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
+</script>
+<script type="module">
+/* Firebase : comptes élèves, progression synchronisée, refrains du prof.
+   Ces valeurs de configuration sont publiques par nature ; la sécurité est assurée par les règles Firestore (firestore.rules). */
+const V='13.4.0',G='https://www.gstatic.com/firebasejs/'+V+'/firebase-';
+const R=window.RODA;
+try{
+const [{initializeApp},A,F]=await Promise.all([import(G+'app.js'),import(G+'auth.js'),import(G+'firestore.js')]);
+const app=initializeApp({apiKey:"AIzaSyAWl76ijAeySysHaRd68wgEormTZuBVvMc",authDomain:"rds-chansons.firebaseapp.com",projectId:"rds-chansons",storageBucket:"rds-chansons.firebasestorage.app",messagingSenderId:"522360622007",appId:"1:522360622007:web:8fb7ba3829f5fc0bc47632"});
+const auth=A.getAuth(app);auth.languageCode='fr';
+const db=F.getFirestore(app);
+let uid=null,tm=null;
+const userDoc=()=>F.doc(db,'users',uid);
+async function push(){if(!uid)return;clearTimeout(tm);tm=setTimeout(()=>F.setDoc(userDoc(),R.local()).catch(()=>{}),800)}
+window.FB={
+  google:()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()),
+  signIn:(m,p)=>A.signInWithEmailAndPassword(auth,m,p),
+  signUp:async(n,m,p)=>{const c=await A.createUserWithEmailAndPassword(auth,m,p);if(n)await A.updateProfile(c.user,{displayName:n});await A.sendEmailVerification(c.user).catch(()=>{});return c},
+  reset:m=>A.sendPasswordResetEmail(auth,m),
+  verify:()=>A.sendEmailVerification(auth.currentUser),
+  out:()=>A.signOut(auth),
+  push,
+  getRefrain:async k=>{const d=await F.getDoc(F.doc(db,'refrains',k));if(!d.exists())throw new Error('absent');const v=d.data();return new Blob([v.b.toUint8Array()],{type:v.type||'audio/mp4'})},
+  putRefrain:async(k,title,blob)=>{const at=Date.now(),b=F.writeBatch(db);
+    b.set(F.doc(db,'refrains',k),{t:title,type:blob.type||'audio/mp4',b:F.Bytes.fromUint8Array(new Uint8Array(await blob.arrayBuffer())),at});
+    b.set(F.doc(db,'meta','refrains'),{list:{[k]:at}},{merge:true});await b.commit()},
+  delRefrain:async k=>{const b=F.writeBatch(db);b.delete(F.doc(db,'refrains',k));b.update(F.doc(db,'meta','refrains'),{['list.'+k]:F.deleteField()});await b.commit()}
+};
+F.onSnapshot(F.doc(db,'meta','refrains'),s=>R.refrains(s.exists()?s.data().list:{}),()=>{});
+A.onAuthStateChanged(auth,async u=>{
+  uid=u?u.uid:null;await R.onUser(u);
+  if(!u)return;
+  try{const s=await F.getDoc(userDoc()),d=s.exists()?s.data():null;
+    if(!R.synced(u.uid)){const m=R.merge(d);R.apply(m);await F.setDoc(userDoc(),m);R.markSynced(u.uid)}
+    else if(d&&(d.at||0)>(R.local().at||0))R.apply(d);
+    else await F.setDoc(userDoc(),R.local());
+  }catch(e){}
+});
+}catch(e){console.warn('Firebase indisponible',e)}
 </script>
 </body>
 </html>

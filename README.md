@@ -24,6 +24,7 @@ Puis ouvrir http://localhost:8765.
 | `audio/` | Refrains enregistrés (AAC mono, `.mp4`) |
 | `sw.js` | Service worker (cache hors ligne) |
 | `manifest.webmanifest`, `icon-*.png`, `logo.png` | Installation sur téléphone |
+| `firestore.rules` | Règles de sécurité Firestore |
 | `outils/ajouter_refrains.py` | Ajoute des enregistrements de refrains à `songs.json` |
 
 ### Ajouter des refrains
@@ -34,6 +35,9 @@ Nommer chaque fichier audio avec le titre de la chanson, puis :
 python3 outils/ajouter_refrains.py DOSSIER_DES_ENREGISTREMENTS
 ```
 
-## À venir
+## Firebase
 
-Comptes élèves (email et Google) et envoi des refrains depuis l'appli via Firebase.
+- **Comptes** : email/mot de passe et Google (Firebase Authentication).
+- **Progression** : chaque élève a un document `users/{uid}` (statuts, prénom, niveau), lisible par lui seul.
+- **Refrains du prof** : enregistrés depuis l'appli en mode prof, stockés dans `refrains/{titre}` avec un index `meta/refrains`. Tout le monde les écoute, seul le compte prof peut les publier.
+- **Règles de sécurité** : `firestore.rules`, à copier dans la console Firebase (Firestore → Règles).
