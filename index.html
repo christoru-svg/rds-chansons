@@ -262,12 +262,56 @@ nav.tabs .kb{position:relative;flex:1;max-width:120px;margin:0 4px;display:flex}
 .acct span{display:block;font-size:14px;color:var(--soft);line-height:1.4}
 .acct .big{grid-column:1/-1;margin-top:10px;min-height:48px;font-size:16px}
 .acct+.dopts{margin-top:12px}
-.acct .av.on{background:var(--c1,#d7261e);color:#fff;font:800 24px 'Big Shoulders Display',sans-serif}
+.acct .av.on{background:var(--btn);color:var(--btnInk);font:800 24px 'Big Shoulders Display',sans-serif}
 .acct .acta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .acct .acta .ghost{min-height:44px}
 .acct .warn{grid-column:1/-1;margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--raise);font-size:14px;color:var(--ink);line-height:1.4}
 .acct .warn .link{min-height:auto;padding:0;font-size:14px}
 .auth[aria-busy=true] .ain{opacity:.6;pointer-events:none}
+/* Mes notes */
+.notes{margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
+.notes .nh{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+.notes h3{font-size:24px}
+.notes .ns{margin-left:auto;font-size:13px;color:var(--soft);min-height:1em}
+.notes p{margin:0 0 10px;font-size:14px;color:var(--soft)}
+.notes textarea{display:block;width:100%;min-height:110px;padding:12px 14px;border:2px solid transparent;border-radius:16px;background:var(--card);box-shadow:var(--lift);font:inherit;font-size:17px;line-height:1.5;color:var(--ink);resize:none;field-sizing:content}
+.notes textarea:focus{outline:none;border-color:var(--ink)}
+ul.list .open b .ni,.sc .op .ni{display:inline-block;width:16px;height:16px;margin-left:6px;vertical-align:-2px;fill:none;stroke:var(--soft);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* Présentation (onboarding) */
+.onb{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top,0px)) 0 max(16px,env(safe-area-inset-bottom,0px))}
+.onb .otop{display:flex;justify-content:flex-end;padding:0 16px;min-height:44px}
+.onb .otop .link{margin:0;padding:8px 6px}
+.onb .track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.onb .track::-webkit-scrollbar{display:none}
+.onb .slide{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:8px 28px;max-width:100%}
+.onb .slide>*{width:100%;max-width:420px;margin-inline:auto}
+.onb .art{position:relative;height:230px;border-radius:28px;background:var(--raise);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.onb .art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--band,#d7261e)}
+.onb .tag{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc,var(--soft))}
+.onb h2{font-size:36px;line-height:1.05;text-wrap:balance;margin-top:-14px}
+.onb .slide p{margin:-8px auto 0;color:var(--soft);font-size:17px;line-height:1.5}
+.onb .obot{padding:0 28px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.onb .obot>*{width:100%;max-width:420px}
+.onb .dots{display:flex;justify-content:center;gap:8px}
+.onb .dots i{width:8px;height:8px;border-radius:99px;background:var(--line);transition:width .2s,background .2s}
+.onb .dots i.on{width:26px;background:var(--ink)}
+.onb .big{width:100%}
+.onb .link.soft{margin:-6px 0 0;align-self:center;width:auto}
+/* mini-maquettes */
+.mk{display:flex;flex-direction:column;gap:10px;width:78%}
+.mk .c{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card);box-shadow:var(--lift);font-weight:700;font-size:15px}
+.mk .c .n{flex:none;width:26px;height:26px;border-radius:8px;background:var(--raise);display:grid;place-items:center;font:800 16px "Big Shoulders Display",sans-serif}
+.mk .c:nth-child(1){transform:rotate(-2deg) translateX(-6px)}
+.mk .c:nth-child(3){transform:rotate(1.5deg) translateX(8px)}
+.mk .lines{padding:14px 16px;border-radius:16px;background:var(--card);box-shadow:var(--lift);font-size:15px;line-height:1.55}
+.mk .lines b{display:block}
+.mk .pl{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;border-radius:999px;background:var(--card);box-shadow:var(--lift);font-size:14px;font-weight:700;align-self:flex-start}
+.mk .pl i{width:30px;height:30px;border-radius:50%;background:var(--btn);display:grid;place-items:center}
+.mk .pl i::before{content:"";border-left:10px solid var(--btnInk);border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px}
+.mk .lad{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--card);box-shadow:var(--lift);font-size:14px;font-weight:700}
+.mk .lad .meter{margin-left:auto}
+@media (prefers-reduced-motion:reduce){.onb .track{scroll-behavior:auto}}
+
 .auth{position:fixed;inset:0;z-index:35;background:var(--bg);overflow-y:auto;padding-bottom:env(safe-area-inset-bottom,0px)}
 .abar{position:sticky;top:0;display:flex;justify-content:flex-end;padding:max(10px,env(safe-area-inset-top,0px)) 16px 0}
 .ain{max-width:420px;margin:0 auto;padding:0 20px 32px;display:flex;flex-direction:column}
@@ -453,6 +497,10 @@ nav.tabs .kb{position:relative;flex:1;max-width:120px;margin:0 4px;display:flex}
       </div>
       <p class="note">Un bouton « Enregistrer le refrain » apparaît sur la page de chaque chanson. Quand tu valides, le refrain est mis en ligne tout de suite pour tous les élèves.</p>
       </div>
+      <h2 class="sech">Aide</h2>
+      <div class="dopts">
+        <div class="dline"><span>Présentation de l’appli</span><button class="ghost sm" id="o-replay">Revoir</button></div>
+      </div>
       <h2 class="sech">Mes données</h2>
       <div class="dopts">
         <div class="dline"><span>Effacer mes statuts et mes tirages</span><button class="ghost sm" id="reset">Effacer</button></div>
@@ -495,6 +543,7 @@ nav.tabs .kb{position:relative;flex:1;max-width:120px;margin:0 4px;display:flex}
     </div>
     <div class="ply none" id="ply-none"><span class="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><span><b>Refrain pas encore enregistré</b><small>En attendant, écoute une version sur YouTube.</small></span></div>
     <a class="yt" id="s-yt" target="_blank" rel="noopener"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#FF0033"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span><b id="s-ytl">Écouter sur YouTube</b><small id="s-yts"></small></span><svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a><p class="key" id="s-key"><b>En gras</b> : les chœurs, ce que tout le monde répond</p><div class="lyr" id="s-text"></div>
+    <div class="notes"><div class="nh"><h3><label for="s-note">Mes notes</label></h3><span class="ns" id="s-ns" aria-live="polite"></span></div><p>Visibles par toi seulement.</p><textarea id="s-note" rows="4" maxlength="2000" placeholder="Prononciation, sens d’un mot, astuce pour retenir l’ordre des couplets…"></textarea></div>
     <div class="mine"><h3>Où j’en suis</h3><div class="opts" id="s-opts" role="radiogroup" aria-label="Mon niveau sur cette chanson"></div></div></div>
   <div class="snav"><button class="ghost" id="prev">‹ Précédente</button><button class="ghost" id="next">Suivante ›</button></div>
 </div>
@@ -519,6 +568,31 @@ nav.tabs .kb{position:relative;flex:1;max-width:120px;margin:0 4px;display:flex}
     <p class="afine up">Ton compte sert seulement à sauvegarder ta progression. Ton email n’est partagé avec personne.</p>
   </form>
 </div>
+<div class="onb" id="onb" hidden role="dialog" aria-modal="true" aria-label="Présentation de l’appli">
+  <div class="otop"><button type="button" class="link soft" id="o-skip">Passer</button></div>
+  <div class="track" id="o-track">
+    <section class="slide" aria-roledescription="étape" aria-label="1 sur 3">
+      <div class="art"><div class="mk"><div class="c"><span class="n">1</span>A canoa virou</div><div class="c"><span class="n">2</span>Abalou capoeira</div><div class="c"><span class="n">3</span>Marinheiro só</div></div></div>
+      <span class="tag">Piocher</span><h2>Des chansons à travailler pour le prochain cours</h2>
+      <p>L’appli tire au hasard quelques chansons de ton niveau. Change ton niveau en haut de l’écran, et pioche à nouveau quand tu veux.</p>
+    </section>
+    <section class="slide" aria-roledescription="étape" aria-label="2 sur 3">
+      <div class="art"><div class="mk"><div class="lines">Mas o facão bateu em baixo<b>A bananeira caiu</b>Cai, cai, cai bananeira<b>A bananeira caiu</b></div><div class="pl"><i></i>Écouter le refrain</div></div></div>
+      <span class="tag">Chansons</span><h2>Les paroles, et la mélodie à l’oreille</h2>
+      <p>Les chœurs sont en gras. Écoute le refrain chanté par le prof, ralentis-le, et note tes astuces de prononciation sur chaque chanson.</p>
+    </section>
+    <section class="slide" aria-roledescription="étape" aria-label="3 sur 3">
+      <div class="art"><div class="mk"><div class="lad">Je connais les chœurs<span class="meter"><i class="on"></i><i></i><i></i></span></div><div class="lad">Je peux la chanter en solo<span class="meter"><i class="on"></i><i class="on"></i><i></i></span></div><div class="lad">Je la maîtrise<span class="meter"><i class="on"></i><i class="on"></i><i class="on"></i></span></div></div></div>
+      <span class="tag">Ta progression</span><h2>Avance à ton rythme</h2>
+      <p>Dis où tu en es sur chaque chanson, découvre les toques du berimbau, et crée un compte pour retrouver tout ça sur tes autres appareils.</p>
+    </section>
+  </div>
+  <div class="obot">
+    <div class="dots" id="o-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+    <button class="big" id="o-next">Suivant</button>
+    <button type="button" class="link soft" id="o-acct" hidden>Créer mon compte</button>
+  </div>
+</div>
 <div class="toast" id="toast" hidden></div>
 <script>
 {
@@ -540,6 +614,9 @@ if(!status){status={};for(const n of store.get('known',[]))status[n]=2;store.set
 const ST=[{l:'Pas encore essayée',c:'Pas essayée',d:'Je ne l’ai pas encore travaillée'},{l:'Je connais les chœurs',c:'Chœurs',d:'Je réponds au refrain dans la roda'},{l:'Je peux la chanter en solo',c:'Solo',d:'Je chante les couplets tout seul'},{l:'Je la maîtrise',c:'Maîtrisée',d:'Je peux la lancer et la tenir dans la roda'}];
 const st=s=>status[norm(s.t)]||0;
 function setSt(s,v){const n=norm(s.t);if(v)status[n]=v;else delete status[n];store.set('status',status);touch()}
+let notes=store.get('notes',{});
+const NOTESVG='<svg class="ni" viewBox="0 0 24 24" aria-label="Avec une note" role="img"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+const noteOf=s=>notes[norm(s.t)]||'';
 function touch(){store.set('at',Date.now());window.FB&&window.FB.push&&window.FB.push()}
 const ladder=(s,after)=>{const b=document.createElement('button');b.className='ladder';const v=st(s);b.dataset.v=v;b.innerHTML=[1,2,3].map(i=>'<i'+(i<=v?' class="on"':'')+'></i>').join('');const e=document.createElement('em');e.textContent=ST[v].c;b.append(e);b.setAttribute('aria-label','Statut : '+ST[v].l+'. Changer');b.onclick=ev=>{ev.stopPropagation();openPicker(s,after)};return b};
 const meter=v=>'<span class="meter" aria-hidden="true">'+[1,2,3].map(i=>'<i'+(i<=v?' class="on"':'')+'></i>').join('')+'</span>';
@@ -612,7 +689,7 @@ function renderList(){
   const q=norm($('q').value||''),p=pool();
   const cnt=[0,0,0,0];p.forEach(s=>cnt[st(s)]++);
   const okF={all:()=>true,new:v=>v===0,wip:v=>v===1||v===2,done:v=>v===3}[filt];
-  const rows=p.filter(s=>(!q||norm(s.t+' '+s.x).includes(q))&&okF(st(s)));
+  const rows=p.filter(s=>(!q||norm(s.t+' '+s.x+' '+noteOf(s)).includes(q))&&okF(st(s)));
   const bars=$('progbar').children;[3,2,1].forEach((v,i)=>bars[i].style.width=(p.length?cnt[v]/p.length*100:0)+'%');
   const wip=cnt[1]+cnt[2];$('progtxt').textContent=cnt[3]?cnt[3]+' maîtrisée'+(cnt[3]>1?'s':''):wip?wip+' en cours':'À toi de jouer';
   $('legend').innerHTML='';[[2,'en solo'],[1,'chœurs'],[0,'à découvrir']].forEach(([v,l])=>{const sp=document.createElement('span');sp.textContent=cnt[v]+' '+l;$('legend').append(sp)});
@@ -621,7 +698,7 @@ function renderList(){
   if(!rows.length){const li=document.createElement('li');li.className='empty';li.style.border='0';li.textContent=q?'Aucune chanson ne correspond.':{done:'Pas encore de chanson maîtrisée. Ça viendra !',wip:'Aucune chanson en cours. Pioche-en une pour commencer.',new:'Tu as déjà essayé toutes les chansons de ce niveau. Bravo !',all:'Aucune chanson.'}[filt];ul.append(li);return}
   rows.forEach(s=>{
     const li=document.createElement('li');
-    const o=document.createElement('button');o.className='open';const b=document.createElement('b');b.textContent=s.t;const sp=document.createElement('span');sp.textContent=s.x.split('\n').find(l=>l.trim())||'';o.append(b,sp);o.onclick=()=>openSong(s,rows);
+    const o=document.createElement('button');o.className='open';const b=document.createElement('b');b.textContent=s.t;if(noteOf(s))b.insertAdjacentHTML('beforeend',NOTESVG);const sp=document.createElement('span');sp.textContent=s.x.split('\n').find(l=>l.trim())||'';o.append(b,sp);o.onclick=()=>openSong(s,rows);
     li.append(o,ladder(s,renderList));ul.append(li);
   });
 }
@@ -726,10 +803,13 @@ function setupPlayer(s){
 function openSong(s,list){
   if(list)ctx=list;current=s;const ix=ctx.findIndex(x=>x.t===s.t);$('prev').disabled=ix<=0;$('next').disabled=ix<0||ix>=ctx.length-1;$('s-title').textContent=s.t;{const LV=DATA.levels.find(x=>x.name===s.lv)||DATA.levels[lvIndex()];const d=document.createElement('span');d.className='dot';d.style.background=knotBg(LV);const t=document.createElement('span');t.textContent=s.lv;$('s-lvl').replaceChildren(d,t)}{const C=new Set(s.c||[]);$('s-text').replaceChildren(...s.x.split('\n').map((l,i)=>{const d=document.createElement('div');d.textContent=l;if(!l.trim())d.className='gap';else if(C.has(i))d.className='cho';return d}));$('s-key').hidden=!C.size}
   {const own=/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(s.yt||'');$('s-yt').href=own?s.yt:'https://www.youtube.com/results?search_query='+encodeURIComponent('capoeira '+s.t.toLowerCase());$('s-ytl').textContent=own?'Voir la vidéo':'Écouter sur YouTube';$('s-yts').textContent=own?'La version choisie par le prof':'Chercher des versions de cette chanson'}
-  setupPlayer(s);recSetup(s);syncSt();$('sheet').style.setProperty('--fs',fs+'px');
+  setupPlayer(s);recSetup(s);syncSt();$('sheet').style.setProperty('--fs',fs+'px');$('s-note').value=noteOf(s);$('s-ns').textContent='';
   $('sheet').hidden=false;$('sheet').scrollTop=0;document.body.style.overflow='hidden';$('close').focus();
 }
-function closeSong(){if(current&&srcOf(current)===auKey)AU.pause();recReset();$('sheet').hidden=true;document.body.style.overflow='';current=null;renderList();renderDeal(false)}
+let noteT=null;
+$('s-note').oninput=e=>{if(!current)return;const k=norm(current.t),v=e.target.value;if(v.trim())notes[k]=v;else delete notes[k];$('s-ns').textContent='…';clearTimeout(noteT);noteT=setTimeout(()=>{store.set('notes',notes);touch();$('s-ns').textContent='Enregistré'},500)};
+function flushNote(){if(noteT){clearTimeout(noteT);noteT=null;store.set('notes',notes);touch()}}
+function closeSong(){flushNote();if(current&&srcOf(current)===auKey)AU.pause();recReset();$('sheet').hidden=true;document.body.style.overflow='';current=null;renderList();renderDeal(false)}
 const GT={types:['Les types de chansons','types'],phon:['Prononciation du portugais','phonetique']};
 let gsel=store.get('guide','types');
 function isHead(l){l=l.trim();return l.length>1&&l.length<60&&!/[.:;]$/.test(l)&&(['Ladainhas','Corridos','Quadras'].includes(l)||(l===l.toUpperCase()&&/[A-ZÀ-Ý]/.test(l)))}
@@ -839,12 +919,24 @@ function renderAcct(){const u=user;$('openAuth').hidden=!!u;$('acc-acts').hidden
   else{$('acc-t').textContent='Tu n’es pas connecté·e';$('acc-s').textContent='Crée un compte pour retrouver tes chansons et ta progression sur tous tes appareils.';av.classList.remove('on');av.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';$('p-priv').textContent='Ta progression reste sur ce téléphone, personne d’autre ne la voit.'}}
 $('logout').onclick=async()=>{if(!window.FB)return;await window.FB.out();toast('Tu es déconnecté·e')};
 $('acc-resend').onclick=async()=>{try{await window.FB.verify();toast('Lien renvoyé, regarde tes emails')}catch(e){toast(AERR[e&&e.code]||'Envoi impossible pour le moment')}};
+/* Présentation en 3 étapes, au premier lancement et depuis Paramètres. */
+const OT=$('o-track'),OD=[...$('o-dots').children];let oi=0,oReturn=null;
+function oGo(i){oi=Math.max(0,Math.min(2,i));OT.scrollTo({left:oi*OT.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});oSync()}
+function oSync(){OD.forEach((d,j)=>d.classList.toggle('on',j===oi));$('o-next').textContent=oi===2?'C’est parti':'Suivant';$('o-acct').hidden=oi!==2||!!user;[...OT.children].forEach((s,j)=>s.setAttribute('aria-hidden',j!==oi))}
+OT.addEventListener('scroll',()=>{const i=Math.round(OT.scrollLeft/OT.clientWidth);if(i!==oi){oi=i;oSync()}},{passive:true});
+function openOnb(){oReturn=document.activeElement;$('onb').hidden=false;document.body.style.overflow='hidden';oi=0;OT.scrollLeft=0;oSync();$('o-next').focus()}
+function closeOnb(){if($('onb').hidden)return;store.set('onb',1);$('onb').hidden=true;document.body.style.overflow='';oReturn&&oReturn.focus&&oReturn.focus()}
+$('o-next').onclick=()=>oi<2?oGo(oi+1):closeOnb();
+$('o-skip').onclick=closeOnb;
+$('o-acct').onclick=()=>{closeOnb();openAuth('up')};
+$('o-replay').onclick=openOnb;
+$('onb').addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();oGo(oi+1)}if(e.key==='ArrowLeft'){e.preventDefault();oGo(oi-1)}});
 /* Pont avec Firebase (script module plus bas). */
 window.RODA={
   onUser:async u=>{await setUser(u);renderAcct();if(document.body.dataset.view==='profil')renderProfil()},
-  local:()=>({status,name:store.get('name',''),level,at:store.get('at',0)}),
-  apply:d=>{if(!d)return;if(d.status&&typeof d.status==='object'){status=d.status;store.set('status',status)}if(typeof d.name==='string')store.set('name',d.name);if(d.level&&DATA&&DATA.levels.some(l=>l.id===d.level)){level=d.level;store.set('level',level);applyLevel()}store.set('at',d.at||Date.now());if(DATA){renderList();renderDeal(false);if(document.body.dataset.view==='profil')renderProfil();if(current)syncSt()}renderAcct()},
-  merge:d=>{const s={...(d&&d.status||{})};for(const k in status)s[k]=Math.max(s[k]||0,status[k]);return{status:s,name:store.get('name','')||d&&d.name||'',level:store.get('level',null)||d&&d.level||level,at:Date.now()}},
+  local:()=>({status,notes,name:store.get('name',''),level,at:store.get('at',0)}),
+  apply:d=>{if(!d)return;if(d.status&&typeof d.status==='object'){status=d.status;store.set('status',status)}if(d.notes&&typeof d.notes==='object'){notes=d.notes;store.set('notes',notes);if(current&&document.activeElement!==$('s-note'))$('s-note').value=noteOf(current)}if(typeof d.name==='string')store.set('name',d.name);if(d.level&&DATA&&DATA.levels.some(l=>l.id===d.level)){level=d.level;store.set('level',level);applyLevel()}store.set('at',d.at||Date.now());if(DATA){renderList();renderDeal(false);if(document.body.dataset.view==='profil')renderProfil();if(current)syncSt()}renderAcct()},
+  merge:d=>{const s={...(d&&d.status||{})};for(const k in status)s[k]=Math.max(s[k]||0,status[k]);const n={...(d&&d.notes||{}),...notes};return{status:s,notes:n,name:store.get('name','')||d&&d.name||'',level:store.get('level',null)||d&&d.level||level,at:Date.now()}},
   synced:uid=>store.get('uid','')===uid,markSynced:uid=>store.set('uid',uid),
   refrains:setRemote
 };
@@ -865,12 +957,12 @@ function closeLv(){if($('lvpk').hidden)return;$('lvpk').hidden=true;lvReturn&&lv
 $('lvbtn').onclick=openLv;$('lvpk').onclick=e=>{if(e.target.id==='lvpk')closeLv()};
 $('q').oninput=renderList;
 $('close').onclick=closeSong;
-const step=d=>{const ix=ctx.findIndex(x=>x.t===current.t);const n=ctx[ix+d];if(n)openSong(n)};
+const step=d=>{flushNote();const ix=ctx.findIndex(x=>x.t===current.t);const n=ctx[ix+d];if(n)openSong(n)};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 document.addEventListener('keydown',e=>{if($('sheet').hidden||!$('pk').hidden)return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 $('smaller').onclick=()=>{fs=Math.max(15,fs-2);store.set('fs',fs);$('sheet').style.setProperty('--fs',fs+'px')};
 $('bigger').onclick=()=>{fs=Math.min(34,fs+2);store.set('fs',fs);$('sheet').style.setProperty('--fs',fs+'px')};
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('auth').hidden)closeAuth();else if(!$('menu').hidden)closeMenu(true);else if(!$('pk').hidden)closePicker();else if(!$('lvpk').hidden)closeLv();else if(!$('sheet').hidden)closeSong()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('onb').hidden)closeOnb();else if(!$('auth').hidden)closeAuth();else if(!$('menu').hidden)closeMenu(true);else if(!$('pk').hidden)closePicker();else if(!$('lvpk').hidden)closeLv();else if(!$('sheet').hidden)closeSong()});
 $('copy').onclick=async()=>{
   const cur=draws()[key()];if(!cur){toast('Pioche d’abord des chansons');return}
   const L=DATA.levels[lvIndex()];const txt='Chansons à étudier ('+L.name+') :\n'+cur.titles.map((t,i)=>(i+1)+'. '+t).join('\n');
@@ -881,7 +973,7 @@ $('nb').value=nb;
 loadLocal().finally(()=>fetch('songs.json').then(r=>r.json()).then(d=>{
   DATA=d;if(lvIndex()<0)level='debutants';
   renderGuide();renderToques();
-  $('load').remove();applyLevel();route();
+  $('load').remove();applyLevel();route();if(!store.get('onb',0))openOnb();
 }).catch(()=>{$('load').textContent='Impossible de charger les chansons. Vérifie ta connexion puis recharge la page.'}));
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
