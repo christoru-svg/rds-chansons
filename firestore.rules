@@ -21,6 +21,13 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isProf();
     }
+    // Paroles corrigées par le prof : tout le monde lit, seul le prof modifie.
+    match /edits/{id} {
+      allow read: if true;
+      allow write: if isProf()
+        && (request.resource == null
+            || (request.resource.data.x is string && request.resource.data.x.size() < 20000));
+    }
     match /meta/refrains {
       allow read: if true;
       allow write: if isProf();

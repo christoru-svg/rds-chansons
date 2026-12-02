@@ -174,7 +174,7 @@ body[data-view=guide] #levels,body[data-view=guide] #cumulWrap{display:none}
 
 /* ---- Style carnet (maquette C) ---- */
 .hcard{display:flex;align-items:center;gap:14px;margin-top:max(12px,env(safe-area-inset-top,0px));padding:14px;border-radius:24px;background:var(--card);box-shadow:var(--lift)}
-.hcard .logo{width:64px;height:64px}
+.hcard .logo{width:56px;height:56px;margin:4px}
 .hc{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .hcard h1{font-size:26px;line-height:1}
 .lvbtn{display:inline-flex;align-items:center;gap:7px;min-height:36px;margin-left:-6px;padding:4px 10px 4px 6px;border:0;border-radius:999px;background:none;font-size:14px;font-weight:700;color:var(--ink)}
@@ -409,13 +409,27 @@ ul.list .open b .ni,.sc .op .ni{display:inline-block;width:16px;height:16px;marg
 .rec[data-st=idle] #r-start,.rec[data-st=rec] #r-stop,.rec[data-st=review] #r-redo,.rec[data-st=review] #r-save,.rec[data-st=saved] #r-new,.rec[data-st=saved] #r-del{display:inline-flex;align-items:center;justify-content:center;gap:10px}
 .rgo{background:var(--card);color:var(--ink);border:2px solid var(--ink)}
 .rdel{color:light-dark(#b3261e,#ff8a80)}
+.pedit{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.pedit .note{font-size:13px}
+.editor{margin:0 0 18px;padding:14px;border-radius:18px;background:var(--card);box-shadow:var(--lift);border:2px dashed var(--line)}
+.editor h4{font-size:16px;margin:16px 0 2px}
+.editor .note{margin:4px 0 8px;font-size:14px}
+.editor textarea{display:block;width:100%;min-height:240px;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--bg);font:inherit;font-size:16px;line-height:1.5;color:var(--ink);resize:vertical;field-sizing:content}
+.editor textarea:focus{outline:none;border-color:var(--ink)}
+.eprev{display:flex;flex-direction:column;gap:2px;font-size:17px;line-height:1.4}
+.eprev button{display:block;width:100%;min-height:36px;padding:4px 10px;border:0;border-radius:10px;background:none;text-align:left;font:inherit;color:inherit}
+.eprev button[aria-pressed=true]{font-weight:700;background:var(--raise)}
+.eprev .gap{height:10px}
+.eact{display:flex;gap:8px;margin-top:14px}
+.eact .big{flex:1;min-height:48px;font-size:16px}
+.editor .link.rdel{margin-top:6px;padding-left:0}
 .rerr{margin:10px 0 0;font-size:14px;color:light-dark(#b3261e,#ff8a80)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="hcard">
-    <img class="logo" src="logo.png" alt="Logo Capoeira Rueda de Sol" width="64" height="64">
+    <img class="logo" src="icon-192.png" alt="Chansons de la roda, Rueda de Sol" width="64" height="64">
     <div class="hc">
       <h1 id="h-title">Pour le prochain cours</h1>
       <button class="lvbtn" id="lvbtn" aria-haspopup="dialog"><span class="knot" id="h-knot"></span><span id="h-lv"></span><span class="meta" id="h-meta"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -541,7 +555,19 @@ ul.list .open b .ni,.sc .op .ni{display:inline-block;width:16px;height:16px;marg
       <div class="popts"><button class="pchip" id="p-rate" aria-label="Vitesse de lecture">1×</button><button class="pchip" id="p-loop" aria-pressed="false" aria-label="Lecture en boucle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>Boucle</button></div>
     </div>
     <div class="ply none" id="ply-none"><span class="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><span><b>Refrain pas encore enregistré</b><small>En attendant, écoute une version sur YouTube.</small></span></div>
-    <a class="yt" id="s-yt" target="_blank" rel="noopener"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#FF0033"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span><b id="s-ytl">Écouter sur YouTube</b><small id="s-yts"></small></span><svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a><p class="key" id="s-key"><b>En gras</b> : les chœurs, ce que tout le monde répond</p><div class="lyr" id="s-text"></div>
+    <a class="yt" id="s-yt" target="_blank" rel="noopener"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#FF0033"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span><b id="s-ytl">Écouter sur YouTube</b><small id="s-yts"></small></span><svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a><div class="pedit" id="pedit" hidden><span class="rtag">Mode prof</span><button class="ghost sm" id="e-open">Modifier les paroles</button><span class="note" id="e-state"></span></div>
+    <div class="editor" id="editor" hidden>
+      <div class="rhead"><span class="rtag">Mode prof</span><b>Modifier les paroles</b></div>
+      <p class="note"><label for="e-text">Une ligne par vers. Laisse une ligne vide entre deux parties.</label></p>
+      <textarea id="e-text" spellcheck="false"></textarea>
+      <h4>Les chœurs</h4>
+      <p class="note">Touche une ligne pour la mettre en gras, ou l’enlever.</p>
+      <div class="eprev" id="e-prev"></div>
+      <p class="rerr" id="e-err" hidden></p>
+      <div class="eact"><button class="big" id="e-save">Enregistrer pour tous</button><button class="ghost" id="e-cancel">Annuler</button></div>
+      <button class="link rdel" id="e-reset" hidden>Revenir au texte d’origine</button>
+    </div>
+    <p class="key" id="s-key"><b>En gras</b> : les chœurs, ce que tout le monde répond</p><div class="lyr" id="s-text"></div>
     <div class="notes"><div class="nh"><h3><label for="s-note">Mes notes</label></h3><span class="ns" id="s-ns" aria-live="polite"></span></div><p>Visibles par toi seulement.</p><textarea id="s-note" rows="4" maxlength="2000" placeholder="Prononciation, sens d’un mot, astuce pour retenir l’ordre des couplets…"></textarea></div>
     <div class="mine"><h3>Où j’en suis</h3><div class="opts" id="s-opts" role="radiogroup" aria-label="Mon niveau sur cette chanson"></div></div></div>
   <div class="snav"><button class="ghost" id="prev">‹ Précédente</button><button class="ghost" id="next">Suivante ›</button></div>
@@ -730,15 +756,60 @@ async function uploadRefrain(s,blob){
   await window.FB.putRefrain(slugOf(s),s.t,blob);
   const k=norm(s.t);if(LOC[k]){URL.revokeObjectURL(LOC[k]);delete LOC[k];idb.del(k).catch(()=>{})}
 }
+/* Paroles modifiées par le prof : edits/{slug} dans Firestore, appliquées par-dessus songs.json. */
+let EDITS={};const ORIG={};
+function applyEdits(map){EDITS=map||{};if(!DATA)return;
+  for(const lv of DATA.levels)for(const s of lv.songs){const k=slugOf(s),e=EDITS[k];
+    if(e&&typeof e.x==='string'){if(!ORIG[k])ORIG[k]={x:s.x,c:s.c};s.x=e.x;s.c=e.c||[]}
+    else if(ORIG[k]){s.x=ORIG[k].x;s.c=ORIG[k].c}}
+  for(const k in ORIG)if(!EDITS[k])delete ORIG[k];
+  const upd=o=>{const lvS=DATA.levels.flatMap(l=>l.songs).find(x=>slugOf(x)===slugOf(o));if(lvS){o.x=lvS.x;o.c=lvS.c}};
+  if(typeof ctx!=='undefined'&&ctx)ctx.forEach(upd);
+  if(current){upd(current);if($('editor').hidden)renderLyrics(current);editSetup(current)}
+  renderList();renderDeal(false)}
+let eFlags=[],eLines=[];
+function editSetup(s){const on=profOn()&&!!s;$('pedit').hidden=!on||!$('editor').hidden;if(!on){editClose();return}
+  const e=EDITS[slugOf(s)];$('e-state').textContent=e?'Paroles modifiées par toi':'';}
+function ePrev(){const box=$('e-prev');box.replaceChildren(...eLines.map((l,i)=>{if(!l.trim()){const d=document.createElement('div');d.className='gap';return d}
+  const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',!!eFlags[i]);b.onclick=()=>{eFlags[i]=!eFlags[i];b.setAttribute('aria-pressed',eFlags[i])};return b}))}
+function editOpen(){if(!current||!profOn())return;eLines=current.x.split('\n');const C=new Set(current.c||[]);eFlags=eLines.map((_,i)=>C.has(i));
+  $('e-text').value=current.x;$('e-err').hidden=true;$('e-reset').hidden=!EDITS[slugOf(current)];ePrev();
+  $('editor').hidden=false;$('pedit').hidden=true;$('s-text').hidden=true;$('s-key').hidden=true;$('e-text').focus()}
+function editClose(){if($('editor').hidden)return;$('editor').hidden=true;$('s-text').hidden=false;if(current){renderLyrics(current);editSetup(current)}}
+$('e-open').onclick=editOpen;$('e-cancel').onclick=()=>{editClose();$('e-open').focus()};
+$('e-text').oninput=()=>{const nl=$('e-text').value.split('\n'),ol=eLines,of=eFlags;const cho=new Set(ol.filter((l,i)=>of[i]).map(l=>l.trim()));
+  let a=0;while(a<nl.length&&a<ol.length&&nl[a]===ol[a])a++;
+  let b=0;while(b<nl.length-a&&b<ol.length-a&&nl[nl.length-1-b]===ol[ol.length-1-b])b++;
+  eFlags=nl.map((l,i)=>i<a?of[i]:i>=nl.length-b?of[ol.length-(nl.length-i)]:cho.has(l.trim()));eLines=nl;ePrev()};
+$('e-save').onclick=async()=>{if(!current)return;const x=$('e-text').value.replace(/\s+$/,'').replace(/\r/g,'');
+  if(!x.trim()){$('e-err').textContent='Les paroles ne peuvent pas être vides.';$('e-err').hidden=false;return}
+  const L=x.split('\n'),c=L.map((l,i)=>eFlags[i]&&l.trim()?i:-1).filter(i=>i>=0);
+  if(!window.FB||!profOK){$('e-err').textContent='Connecte-toi avec ton compte prof pour enregistrer.';$('e-err').hidden=false;return}
+  const btn=$('e-save');btn.disabled=true;btn.textContent='Envoi…';
+  try{await window.FB.putEdit(slugOf(current),{t:current.t,x,c});const m={...EDITS,[slugOf(current)]:{x,c}};$('editor').hidden=true;$('s-text').hidden=false;applyEdits(m);toast('Paroles mises à jour pour tous');$('e-open').focus()}
+  catch(e){$('e-err').textContent='Enregistrement impossible. Vérifie ta connexion et réessaie.';$('e-err').hidden=false}
+  finally{btn.disabled=false;btn.textContent='Enregistrer pour tous'}};
+$('e-reset').onclick=async()=>{const b=$('e-reset');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer : revenir au texte d’origine';setTimeout(()=>{b.dataset.c='';b.textContent='Revenir au texte d’origine'},4000);return}
+  b.dataset.c='';b.textContent='Revenir au texte d’origine';
+  try{await window.FB.delEdit(slugOf(current));const m={...EDITS};delete m[slugOf(current)];$('editor').hidden=true;$('s-text').hidden=false;applyEdits(m);toast('Texte d’origine rétabli')}
+  catch(e){$('e-err').textContent='Impossible pour le moment. Vérifie ta connexion.';$('e-err').hidden=false}};
 let rec=null,recBlob=null,recT0=0,recTick=null,recStream=null,recCtx=null,recRaf=null;
 function recState(st,hint){$('rec').dataset.st=st;if(hint!=null)$('r-hint').textContent=hint;$('r-err').hidden=true}
 function recErr(m){$('r-err').textContent=m;$('r-err').hidden=false}
 function recSetup(s){
+  editSetup(s);
   $('rec').hidden=!profOn();if(!profOn())return;
-  const has=!!LOC[norm(s.t)];recBlob=null;$('r-audio').removeAttribute('src');if(!has&&REM[slugOf(s)])$('r-audio').src=auBlobs[REM[slugOf(s)]]||'';
-  if(has){$('r-audio').src=LOC[norm(s.t)];recState('saved','Ancien enregistrement resté sur cet appareil. Enregistre-le à nouveau pour le mettre en ligne.')}
-  else if(REM[slugOf(s)])recState('saved','Refrain en ligne : tous les élèves peuvent l’écouter.');
-  else recState('idle',s.a?'Un refrain existe déjà : ton nouvel enregistrement le remplacera pour tous les élèves.':'Chante le refrain tel que tu le lances dans la roda, 10 à 30 secondes.');
+  const k=norm(s.t),loc=LOC[k],rem=REM[slugOf(s)],stat=s.a&&!rem&&!loc;recBlob=null;$('r-audio').removeAttribute('src');
+  const has=!!(loc||rem||s.a);
+  $('r-title').textContent=has?'Modifier le refrain':'Enregistrer le refrain';
+  $('r-new').textContent='Enregistrer une nouvelle version';$('r-save').textContent=has?'Remplacer le refrain':'Valider ce refrain';
+  $('r-del').hidden=stat;
+  if(!has){recState('idle','Chante le refrain tel que tu le lances dans la roda, 10 à 30 secondes.');return}
+  recState('saved',loc?'Ancien enregistrement resté sur cet appareil. Enregistre une nouvelle version pour le mettre en ligne.':rem?'Refrain en ligne : réécoute-le, ou enregistre une nouvelle version pour le remplacer.':'Refrain actuel de l’appli. Enregistre une nouvelle version pour le remplacer.');
+  const src=srcOf(s);
+  if(auBlobs[src])$('r-audio').src=auBlobs[src];
+  else if(!src.startsWith('fb:'))$('r-audio').src=src;
+  else if(window.FB)window.FB.getRefrain(src.split(':')[1]).then(b=>{auBlobs[src]=auBlobs[src]||URL.createObjectURL(b);if(current&&srcOf(current)===src&&$('rec').dataset.st==='saved')$('r-audio').src=auBlobs[src]}).catch(()=>{});
 }
 function recStopAll(){clearInterval(recTick);cancelAnimationFrame(recRaf);if(recStream)recStream.getTracks().forEach(t=>t.stop());recStream=null;if(recCtx){recCtx.close().catch(()=>{});recCtx=null}}
 function recReset(){if(rec&&rec.state!=='inactive'){rec.onstop=null;rec.stop()}rec=null;recStopAll()}
@@ -800,7 +871,7 @@ function setupPlayer(s){
   syncAU();
 }
 function openSong(s,list){
-  if(list)ctx=list;current=s;const ix=ctx.findIndex(x=>x.t===s.t);$('prev').disabled=ix<=0;$('next').disabled=ix<0||ix>=ctx.length-1;$('s-title').textContent=s.t;{const LV=DATA.levels.find(x=>x.name===s.lv)||DATA.levels[lvIndex()];const d=document.createElement('span');d.className='dot';d.style.background=knotBg(LV);const t=document.createElement('span');t.textContent=s.lv;$('s-lvl').replaceChildren(d,t)}{const C=new Set(s.c||[]);$('s-text').replaceChildren(...s.x.split('\n').map((l,i)=>{const d=document.createElement('div');d.textContent=l;if(!l.trim())d.className='gap';else if(C.has(i))d.className='cho';return d}));$('s-key').hidden=!C.size}
+  if(list)ctx=list;current=s;const ix=ctx.findIndex(x=>x.t===s.t);$('prev').disabled=ix<=0;$('next').disabled=ix<0||ix>=ctx.length-1;$('s-title').textContent=s.t;{const LV=DATA.levels.find(x=>x.name===s.lv)||DATA.levels[lvIndex()];const d=document.createElement('span');d.className='dot';d.style.background=knotBg(LV);const t=document.createElement('span');t.textContent=s.lv;$('s-lvl').replaceChildren(d,t)}renderLyrics(s);
   {const own=/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(s.yt||'');$('s-yt').href=own?s.yt:'https://www.youtube.com/results?search_query='+encodeURIComponent('capoeira '+s.t.toLowerCase());$('s-ytl').textContent=own?'Voir la vidéo':'Écouter sur YouTube';$('s-yts').textContent=own?'La version choisie par le prof':'Chercher des versions de cette chanson'}
   setupPlayer(s);recSetup(s);syncSt();$('sheet').style.setProperty('--fs',fs+'px');$('s-note').value=noteOf(s);$('s-ns').textContent='';
   $('sheet').hidden=false;$('sheet').scrollTop=0;document.body.style.overflow='hidden';$('close').focus();
@@ -808,7 +879,8 @@ function openSong(s,list){
 let noteT=null;
 $('s-note').oninput=e=>{if(!current)return;const k=norm(current.t),v=e.target.value;if(v.trim())notes[k]=v;else delete notes[k];$('s-ns').textContent='…';clearTimeout(noteT);noteT=setTimeout(()=>{store.set('notes',notes);touch();$('s-ns').textContent='Enregistré'},500)};
 function flushNote(){if(noteT){clearTimeout(noteT);noteT=null;store.set('notes',notes);touch()}}
-function closeSong(){flushNote();if(current&&srcOf(current)===auKey)AU.pause();recReset();$('sheet').hidden=true;document.body.style.overflow='';current=null;renderList();renderDeal(false)}
+function renderLyrics(s){const C=new Set(s.c||[]);$('s-text').replaceChildren(...s.x.split('\n').map((l,i)=>{const d=document.createElement('div');d.textContent=l;if(!l.trim())d.className='gap';else if(C.has(i))d.className='cho';return d}));$('s-key').hidden=!C.size}
+function closeSong(){editClose();flushNote();if(current&&srcOf(current)===auKey)AU.pause();recReset();$('sheet').hidden=true;document.body.style.overflow='';current=null;renderList();renderDeal(false)}
 const GT={types:['Les types de chansons','types'],phon:['Prononciation du portugais','phonetique']};
 let gsel=store.get('guide','types');
 function isHead(l){l=l.trim();return l.length>1&&l.length<60&&!/[.:;]$/.test(l)&&(['Ladainhas','Corridos','Quadras'].includes(l)||(l===l.toUpperCase()&&/[A-ZÀ-Ý]/.test(l)))}
@@ -937,7 +1009,8 @@ window.RODA={
   apply:d=>{if(!d)return;if(d.status&&typeof d.status==='object'){status=d.status;store.set('status',status)}if(d.notes&&typeof d.notes==='object'){notes=d.notes;store.set('notes',notes);if(current&&document.activeElement!==$('s-note'))$('s-note').value=noteOf(current)}if(typeof d.name==='string')store.set('name',d.name);if(d.level&&DATA&&DATA.levels.some(l=>l.id===d.level)){level=d.level;store.set('level',level);applyLevel()}store.set('at',d.at||Date.now());if(DATA){renderList();renderDeal(false);if(document.body.dataset.view==='profil')renderProfil();if(current)syncSt()}renderAcct()},
   merge:d=>{const s={...(d&&d.status||{})};for(const k in status)s[k]=Math.max(s[k]||0,status[k]);const n={...(d&&d.notes||{}),...notes};return{status:s,notes:n,name:store.get('name','')||d&&d.name||'',level:store.get('level',null)||d&&d.level||level,at:Date.now()}},
   synced:uid=>store.get('uid','')===uid,markSynced:uid=>store.set('uid',uid),
-  refrains:setRemote
+  refrains:setRemote,
+  edits:applyEdits
 };
 const VIEWS={piocher:['Pour le prochain cours',''],chansons:['Mes chansons',''],toques:['Les toques','Les sons et les rythmes du berimbau'],guide:['Le guide','Types de chansons et prononciation'],profil:['Mon profil','Ta progression et ton niveau'],parametres:['Paramètres','Affichage, tirage et données']};
 function route(){
@@ -956,9 +1029,9 @@ function closeLv(){if($('lvpk').hidden)return;$('lvpk').hidden=true;lvReturn&&lv
 $('lvbtn').onclick=openLv;$('lvpk').onclick=e=>{if(e.target.id==='lvpk')closeLv()};
 $('q').oninput=renderList;
 $('close').onclick=closeSong;
-const step=d=>{flushNote();const ix=ctx.findIndex(x=>x.t===current.t);const n=ctx[ix+d];if(n)openSong(n)};
+const step=d=>{flushNote();editClose();const ix=ctx.findIndex(x=>x.t===current.t);const n=ctx[ix+d];if(n)openSong(n)};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
-document.addEventListener('keydown',e=>{if($('sheet').hidden||!$('pk').hidden)return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+document.addEventListener('keydown',e=>{if($('sheet').hidden||!$('pk').hidden||!$('editor').hidden||['TEXTAREA','INPUT'].includes(document.activeElement.tagName))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 $('smaller').onclick=()=>{fs=Math.max(15,fs-2);store.set('fs',fs);$('sheet').style.setProperty('--fs',fs+'px')};
 $('bigger').onclick=()=>{fs=Math.min(34,fs+2);store.set('fs',fs);$('sheet').style.setProperty('--fs',fs+'px')};
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('onb').hidden)closeOnb();else if(!$('auth').hidden)closeAuth();else if(!$('menu').hidden)closeMenu(true);else if(!$('pk').hidden)closePicker();else if(!$('lvpk').hidden)closeLv();else if(!$('sheet').hidden)closeSong()});
@@ -970,7 +1043,7 @@ $('copy').onclick=async()=>{
 window.addEventListener('hashchange',route);
 $('nb').value=nb;
 loadLocal().finally(()=>fetch('songs.json').then(r=>r.json()).then(d=>{
-  DATA=d;if(lvIndex()<0)level='debutants';
+  DATA=d;if(lvIndex()<0)level='debutants';applyEdits(EDITS);
   renderGuide();renderToques();
   $('load').remove();applyLevel();route();if(!store.get('onb',0))openOnb();
 }).catch(()=>{$('load').textContent='Impossible de charger les chansons. Vérifie ta connexion puis recharge la page.'}));
@@ -1002,8 +1075,11 @@ window.FB={
   putRefrain:async(k,title,blob)=>{const at=Date.now(),b=F.writeBatch(db);
     b.set(F.doc(db,'refrains',k),{t:title,type:blob.type||'audio/mp4',b:F.Bytes.fromUint8Array(new Uint8Array(await blob.arrayBuffer())),at});
     b.set(F.doc(db,'meta','refrains'),{list:{[k]:at}},{merge:true});await b.commit()},
+  putEdit:(k,v)=>F.setDoc(F.doc(db,'edits',k),{...v,at:Date.now()}),
+  delEdit:k=>F.deleteDoc(F.doc(db,'edits',k)),
   delRefrain:async k=>{const b=F.writeBatch(db);b.delete(F.doc(db,'refrains',k));b.update(F.doc(db,'meta','refrains'),{['list.'+k]:F.deleteField()});await b.commit()}
 };
+F.onSnapshot(F.collection(db,'edits'),q=>{const m={};q.forEach(d=>m[d.id]=d.data());R.edits(m)},()=>{});
 F.onSnapshot(F.doc(db,'meta','refrains'),s=>R.refrains(s.exists()?s.data().list:{}),()=>{});
 A.onAuthStateChanged(auth,async u=>{
   uid=u?u.uid:null;await R.onUser(u);
