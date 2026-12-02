@@ -793,7 +793,7 @@ $('e-save').onclick=async()=>{if(!current)return;const x=$('e-text').value.repla
   if(!window.FB||!profOK){$('e-err').textContent='Connecte-toi avec ton compte prof pour enregistrer.';$('e-err').hidden=false;return}
   const btn=$('e-save');btn.disabled=true;btn.textContent='Envoi…';
   try{await window.FB.putEdit(slugOf(current),{t:current.t,x,c});const m={...EDITS,[slugOf(current)]:{x,c}};$('editor').hidden=true;$('s-text').hidden=false;applyEdits(m);toast('Paroles mises à jour pour tous');$('e-open').focus()}
-  catch(e){$('e-err').textContent='Enregistrement impossible. Vérifie ta connexion et réessaie.';$('e-err').hidden=false}
+  catch(e){$('e-err').textContent=e&&e.code==='permission-denied'?'Firebase refuse l’enregistrement : les règles Firestore doivent être mises à jour (voir firestore.rules).':'Enregistrement impossible. Vérifie ta connexion et réessaie.';$('e-err').hidden=false}
   finally{btn.disabled=false;btn.textContent='Enregistrer pour tous'}};
 $('e-reset').onclick=async()=>{const b=$('e-reset');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer : revenir au texte d’origine';setTimeout(()=>{b.dataset.c='';b.textContent='Revenir au texte d’origine'},4000);return}
   b.dataset.c='';b.textContent='Revenir au texte d’origine';
