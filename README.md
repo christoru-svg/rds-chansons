@@ -42,4 +42,5 @@ python3 outils/ajouter_refrains.py DOSSIER_DES_ENREGISTREMENTS
 - **Refrains du prof** : enregistrés depuis l'appli en mode prof, stockés dans `refrains/{titre}` avec un index `meta/refrains`. Tout le monde les écoute, seul le compte prof peut les publier.
 - **Paroles corrigées** : en mode prof, « Modifier les paroles » enregistre le texte et les chœurs dans `edits/{titre}`, appliqués par-dessus `songs.json` pour tous les élèves.
 - **Chansons ajoutées** : « Ajouter une chanson » (onglet Chansons, mode prof) crée un document `edits/{titre}` avec `add: true` et la liste des niveaux.
+- **Comptes prof** : le compte administrateur (empreinte dans le code et les règles) donne ou retire les droits prof depuis Paramètres ; les empreintes des emails sont dans `meta/profs`.
 - **Règles de sécurité** : `firestore.rules`, à copier dans la console Firebase (Firestore → Règles).

@@ -2,13 +2,24 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Compte du prof : on compare l'empreinte SHA-256 de son email (jamais écrit en clair ici),
-    // et l'email doit être vérifié (c'est le cas avec Google).
+    // Empreinte SHA-256 de l'email connecté (aucun email n'est écrit en clair ici).
+    function verified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function emailHash() {
+      return hashing.sha256(request.auth.token.email.lower()).toHexString().lower();
+    }
+    // Administrateur : le compte du prof principal, qui gère les autres comptes prof.
+    function isAdmin() {
+      return verified()
+        && emailHash() == '87ca741c0664be5ba4bf85ffa90902a1778067de784f654bdb2a14ee0c685d40';
+    }
+    // Prof : l'administrateur, ou un email dont l'empreinte est dans meta/profs.
     function isProf() {
-      return request.auth != null
-        && request.auth.token.email_verified == true
-        && hashing.sha256(request.auth.token.email.lower()).toHexString().lower()
-           == '87ca741c0664be5ba4bf85ffa90902a1778067de784f654bdb2a14ee0c685d40';
+      return isAdmin()
+        || (verified()
+            && exists(/databases/$(database)/documents/meta/profs)
+            && emailHash() in get(/databases/$(database)/documents/meta/profs).data.hashes);
     }
 
     // Progression de chaque élève : lui seul peut la lire et l'écrire.
@@ -16,12 +27,17 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
-    // Refrains enregistrés par le prof : tout le monde écoute, seul le prof publie ou supprime.
+    // Refrains : tout le monde écoute, seuls les profs publient ou suppriment.
     match /refrains/{id} {
       allow read: if true;
       allow write: if isProf();
     }
-    // Paroles corrigées par le prof : tout le monde lit, seul le prof modifie.
+    match /meta/refrains {
+      allow read: if true;
+      allow write: if isProf();
+    }
+
+    // Paroles corrigées et chansons ajoutées : tout le monde lit, seuls les profs modifient.
     match /edits/{id} {
       allow read: if true;
       allow create, update: if isProf()
@@ -29,9 +45,15 @@ service cloud.firestore {
         && request.resource.data.x.size() < 20000;
       allow delete: if isProf();
     }
-    match /meta/refrains {
-      allow read: if true;
-      allow write: if isProf();
+
+    // Liste des profs (empreintes seulement) : lisible par les comptes connectés, modifiable par l'administrateur.
+    match /meta/profs {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+    // Repères lisibles des comptes prof (ex. « ma…@gmail.com ») : administrateur seulement.
+    match /meta/profsAdmin {
+      allow read, write: if isAdmin();
     }
 
     // Tout le reste est fermé.

@@ -439,6 +439,9 @@ ul.list .open b .ni,.sc .op .ni{display:inline-block;width:16px;height:16px;marg
 .nlv button .knot{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 .nlv button[aria-pressed=true]{border-color:var(--ink);background:var(--raise)}
 #n-prev:empty::before{content:"Les lignes apparaîtront ici.";font-size:14px;color:var(--soft)}
+.padd{display:flex;gap:8px;margin-top:10px}
+.padd .field{max-width:none;text-align:left;background:var(--card);box-shadow:var(--lift);min-height:44px}
+#profList:empty{display:none}
 .rerr{margin:10px 0 0;font-size:14px;color:light-dark(#b3261e,#ff8a80)}
 </style>
 </head>
@@ -526,10 +529,16 @@ ul.list .open b .ni,.sc .op .ni{display:inline-block;width:16px;height:16px;marg
       <div id="profSec" hidden>
       <h2 class="sech">Mode prof</h2>
       <div class="dopts">
-        <label class="dline"><span>Enregistrer les refrains depuis l’appli</span><input type="checkbox" id="profMode" class="sw"></label>
-        <div class="dline"><span class="note">Refrains en ligne</span><b id="recCount">0</b></div>
+        <div class="dline"><span>Refrains en ligne</span><b id="recCount">0</b></div>
       </div>
-      <p class="note">Un bouton « Enregistrer le refrain » apparaît sur la page de chaque chanson. Quand tu valides, le refrain est mis en ligne tout de suite pour tous les élèves.</p>
+      <p class="note">Tu es connecté·e avec un compte prof : tu peux enregistrer les refrains, modifier les paroles et ajouter des chansons, directement depuis les pages des chansons.</p>
+      <div id="adminSec" hidden>
+        <h2 class="sech">Comptes prof</h2>
+        <div class="dopts" id="profList"></div>
+        <form class="padd" id="profAdd" novalidate><input class="field" id="profMail" type="email" inputmode="email" autocomplete="off" placeholder="email@exemple.fr" aria-label="Email du nouveau prof"><button class="ghost sm" id="profAddBtn">Ajouter</button></form>
+        <p class="aerr" id="profErr" role="alert" hidden></p>
+        <p class="note">Ces personnes auront les mêmes droits que toi, sauf la gestion des comptes prof. Elles doivent se connecter avec cet email (Google, ou email confirmé).</p>
+      </div>
       </div>
       <h2 class="sech">Mes données</h2>
       <div class="dopts">
@@ -752,7 +761,7 @@ function renderList(){
   const wip=cnt[1]+cnt[2];$('progtxt').textContent=cnt[3]?cnt[3]+' maîtrisée'+(cnt[3]>1?'s':''):wip?wip+' en cours':'À toi de jouer';
   $('legend').innerHTML='';[[2,'en solo'],[1,'chœurs'],[0,'à découvrir']].forEach(([v,l])=>{const sp=document.createElement('span');sp.textContent=cnt[v]+' '+l;$('legend').append(sp)});
   $('count').textContent=`${rows.length} chanson${rows.length>1?'s':''}${q?' trouvée'+(rows.length>1?'s':''):''} · touche le statut pour le changer`;
-  $('addSong').hidden=!profOK;
+  $('addSong').hidden=!profOn();
   const ul=$('list');ul.innerHTML='';
   if(!rows.length){const li=document.createElement('li');li.className='empty';li.style.border='0';li.textContent=q?'Aucune chanson ne correspond.':{done:'Pas encore de chanson maîtrisée. Ça viendra !',wip:'Aucune chanson en cours. Pioche-en une pour commencer.',new:'Tu as déjà essayé toutes les chansons de ce niveau. Bravo !',all:'Aucune chanson.'}[filt];ul.append(li);return}
   rows.forEach(s=>{
@@ -768,14 +777,29 @@ function syncSt(){fillOpts($('s-opts'),current,()=>syncSt());$('s-chip').replace
 
 /* Mode prof : enregistrements gardés sur l'appareil (IndexedDB) en attendant Firebase.
    Branchement Firebase prévu dans uploadRefrain() : Storage refrains/{slug}.mp4 (ou .webm) + champ "a" de la chanson. */
-const LOC={};let prof=store.get('prof',false);
+const LOC={};
 /* Mode prof réservé au compte du prof. On compare l'empreinte SHA-256 de l'email connecté (l'email n'apparaît pas en clair dans le code).
    Côté Firebase, les règles Storage/Firestore devront aussi n'autoriser l'écriture qu'à ce compte : ce contrôle-ci ne fait que cacher l'interface. */
 const PROF_SHA=['87ca741c0664be5ba4bf85ffa90902a1778067de784f654bdb2a14ee0c685d40'];
 let user=null,profOK=false;
 async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-async function setUser(u){user=u||null;let ok=false;try{ok=!!(user&&user.email&&user.emailVerified!==false&&PROF_SHA.includes(await sha256(user.email.trim().toLowerCase())))}catch(e){}profOK=ok;$('profSec').hidden=!ok;if(current)recSetup(current);if(DATA)renderList()}
-const profOn=()=>profOK&&prof;
+let adminOK=false;
+/* PROF_SHA = compte administrateur (toi). Les autres profs sont dans meta/profs (empreintes seulement), gérés depuis Paramètres. */
+async function setUser(u,profHashes){user=u||null;let ok=false,adm=false;
+  try{if(user&&user.email&&user.emailVerified!==false){const h=await sha256(user.email.trim().toLowerCase());adm=PROF_SHA.includes(h);ok=adm||(profHashes||[]).includes(h)}}catch(e){}
+  profOK=ok;adminOK=adm;$('profSec').hidden=!ok;$('adminSec').hidden=!adm;if(adm&&document.body.dataset.view==='parametres')renderProfs();if(current)recSetup(current);if(DATA)renderList()}
+const profOn=()=>profOK;
+async function renderProfs(){const box=$('profList');if(!adminOK||!window.FB){box.replaceChildren();return}
+  let items={};try{items=await window.FB.getProfs()}catch(e){}
+  box.replaceChildren(...Object.entries(items).sort((a,b)=>a[1].localeCompare(b[1])).map(([h,hint])=>{const d=document.createElement('div');d.className='dline';const s=document.createElement('span');s.textContent=hint;const b=document.createElement('button');b.className='ghost sm rdel';b.textContent='Retirer';
+    b.onclick=async()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer';setTimeout(()=>{b.dataset.c='';b.textContent='Retirer'},4000);return}
+      try{await window.FB.delProf(h);toast('Droits prof retirés');renderProfs()}catch(e){toast('Impossible pour le moment')}};d.append(s,b);return d}))}
+$('profAdd').onsubmit=async e=>{e.preventDefault();const m=$('profMail').value.trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){$('profErr').textContent='Vérifie l’adresse email.';$('profErr').hidden=false;return}
+  $('profErr').hidden=true;const h=await sha256(m);if(PROF_SHA.includes(h)){toast('C’est déjà ton compte');return}
+  const [l,dom]=m.split('@'),hint=l.slice(0,2)+'…@'+dom;
+  try{await window.FB.addProf(h,hint);$('profMail').value='';toast('Droits prof donnés à '+hint);renderProfs()}
+  catch(e){$('profErr').textContent=e&&e.code==='permission-denied'?'Firebase refuse : les règles Firestore doivent être mises à jour (voir firestore.rules).':'Ajout impossible. Vérifie ta connexion.';$('profErr').hidden=false}};
 const idb=(()=>{let db=null;const open=()=>db||(db=new Promise((ok,ko)=>{try{const r=indexedDB.open('roda',1);r.onupgradeneeded=()=>r.result.createObjectStore('refrains');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}}));
   const tx=(m,f)=>open().then(d=>new Promise((ok,ko)=>{const t=d.transaction('refrains',m),st=t.objectStore('refrains'),q=f(st);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)}));
   return{all:()=>open().then(d=>new Promise(ok=>{const out={},t=d.transaction('refrains'),c=t.objectStore('refrains').openCursor();c.onsuccess=()=>{const k=c.result;if(k){out[k.key]=k.value;k.continue()}else ok(out)}})),put:(k,v)=>tx('readwrite',st=>st.put(v,k)),del:k=>tx('readwrite',st=>st.delete(k))}})();
@@ -837,7 +861,7 @@ $('e-reset').onclick=async()=>{const b=$('e-reset');if(b.dataset.c!=='1'){b.data
 /* Ajouter une chanson (mode prof) : stockée dans edits/{slug} avec add:true et ses niveaux. */
 let nLines=[],nFlags=[],nLv=new Set(),addReturn=null;
 function nLvRender(){const box=$('n-lvls');box.replaceChildren(...DATA.levels.filter(l=>l.id!=='tout').map(L=>{const b=document.createElement('button');b.type='button';const k=document.createElement('span');k.className='knot';k.style.background=knotBg(L);b.append(k,L.name);b.setAttribute('aria-pressed',nLv.has(L.id));b.onclick=()=>{nLv.has(L.id)?nLv.delete(L.id):nLv.add(L.id);b.setAttribute('aria-pressed',nLv.has(L.id))};return b}))}
-function openAdd(){if(!profOK||!DATA)return;addReturn=document.activeElement;['n-t','n-x','n-yt'].forEach(i=>{$(i).value='';$(i).removeAttribute('aria-invalid')});$('n-err').hidden=true;
+function openAdd(){if(!profOn()||!DATA)return;addReturn=document.activeElement;['n-t','n-x','n-yt'].forEach(i=>{$(i).value='';$(i).removeAttribute('aria-invalid')});$('n-err').hidden=true;
   nLv=new Set([level==='tout'?'debutants':level]);nLvRender();nLines=[];nFlags=[];choRender($('n-prev'),[],[]);
   $('addsong').hidden=false;$('addsong').scrollTop=0;document.body.style.overflow='hidden';$('n-t').focus()}
 function closeAdd(){if($('addsong').hidden)return;$('addsong').hidden=true;document.body.style.overflow='';addReturn&&addReturn.focus&&addReturn.focus()}
@@ -911,7 +935,6 @@ $('r-del').onclick=async()=>{if(!current)return;const k=norm(current.t);if($('r-
   if(auKey===srcOf(current)){AU.pause();auKey=null}
   try{if(REM[slugOf(current)]){if(!window.FB||!profOK)throw 0;await window.FB.delRefrain(slugOf(current))}}catch(e){recErr('Suppression impossible. Vérifie ta connexion.');return}
   await idb.del(k).catch(()=>{});if(LOC[k]){URL.revokeObjectURL(LOC[k]);delete LOC[k]}$('recCount').textContent=recTotal();recOpen=false;$('rec').hidden=true;toast('Refrain supprimé');setupPlayer(current);recSetup(current);renderDeal(false)};
-$('profMode').checked=prof;$('profMode').onchange=e=>{prof=e.target.checked;store.set('prof',prof);if(DATA)renderList();toast(prof?'Mode prof activé':'Mode prof désactivé')};
 const PLAYSVG='<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.5-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1.2"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.2"/></svg>';
 const AU=new Audio();AU.preload='none';try{AU.preservesPitch=true;AU.webkitPreservesPitch=true}catch(e){}
 let auKey=null,auRate=1,auBusy=false;const auBlobs={};
@@ -1017,7 +1040,7 @@ function renderProfil(){
 }
 $('pname').oninput=e=>{store.set('name',e.target.value.trim());touch()};
 $('plevel').onclick=openLv;
-function renderSet(){
+function renderSet(){if(adminOK)renderProfs();
   const t=store.get('theme','auto');$('theme').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-checked',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});
   $('fsv').value=fs+' px';$('skipSet').checked=$('skipKnown').checked;$('reset').textContent='Effacer';$('reset').dataset.c='';
 }
@@ -1073,7 +1096,7 @@ $('m-onb').onclick=e=>{e.preventDefault();closeMenu(true);openOnb()};
 $('onb').addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();oGo(oi+1)}if(e.key==='ArrowLeft'){e.preventDefault();oGo(oi-1)}});
 /* Pont avec Firebase (script module plus bas). */
 window.RODA={
-  onUser:async u=>{await setUser(u);renderAcct();if(document.body.dataset.view==='profil')renderProfil()},
+  onUser:async(u,ph)=>{await setUser(u,ph);renderAcct();if(document.body.dataset.view==='profil')renderProfil()},
   local:()=>({status,notes,name:store.get('name',''),level,at:store.get('at',0)}),
   apply:d=>{if(!d)return;if(d.status&&typeof d.status==='object'){status=d.status;store.set('status',status)}if(d.notes&&typeof d.notes==='object'){notes=d.notes;store.set('notes',notes);if(current&&document.activeElement!==$('s-note'))$('s-note').value=noteOf(current)}if(typeof d.name==='string')store.set('name',d.name);if(d.level&&DATA&&DATA.levels.some(l=>l.id===d.level)){level=d.level;store.set('level',level);applyLevel()}store.set('at',d.at||Date.now());if(DATA){renderList();renderDeal(false);if(document.body.dataset.view==='profil')renderProfil();if(current)syncSt()}renderAcct()},
   merge:d=>{const s={...(d&&d.status||{})};for(const k in status)s[k]=Math.max(s[k]||0,status[k]);const n={...(d&&d.notes||{}),...notes};return{status:s,notes:n,name:store.get('name','')||d&&d.name||'',level:store.get('level',null)||d&&d.level||level,at:Date.now()}},
@@ -1144,6 +1167,9 @@ window.FB={
   putRefrain:async(k,title,blob)=>{const at=Date.now(),b=F.writeBatch(db);
     b.set(F.doc(db,'refrains',k),{t:title,type:blob.type||'audio/mp4',b:F.Bytes.fromUint8Array(new Uint8Array(await blob.arrayBuffer())),at});
     b.set(F.doc(db,'meta','refrains'),{list:{[k]:at}},{merge:true});await b.commit()},
+  getProfs:async()=>{const d=await F.getDoc(F.doc(db,'meta','profsAdmin'));return d.exists()?d.data().items||{}:{}},
+  addProf:async(h,hint)=>{const b=F.writeBatch(db);b.set(F.doc(db,'meta','profs'),{hashes:F.arrayUnion(h)},{merge:true});b.set(F.doc(db,'meta','profsAdmin'),{items:{[h]:hint}},{merge:true});await b.commit()},
+  delProf:async h=>{const b=F.writeBatch(db);b.set(F.doc(db,'meta','profs'),{hashes:F.arrayRemove(h)},{merge:true});b.update(F.doc(db,'meta','profsAdmin'),{['items.'+h]:F.deleteField()});await b.commit()},
   putEdit:(k,v)=>F.setDoc(F.doc(db,'edits',k),{...v,at:Date.now()},{merge:true}),
   delEdit:k=>F.deleteDoc(F.doc(db,'edits',k)),
   delRefrain:async k=>{const b=F.writeBatch(db);b.delete(F.doc(db,'refrains',k));b.update(F.doc(db,'meta','refrains'),{['list.'+k]:F.deleteField()});await b.commit()}
@@ -1151,7 +1177,7 @@ window.FB={
 F.onSnapshot(F.collection(db,'edits'),q=>{const m={};q.forEach(d=>m[d.id]=d.data());R.edits(m)},()=>{});
 F.onSnapshot(F.doc(db,'meta','refrains'),s=>R.refrains(s.exists()?s.data().list:{}),()=>{});
 A.onAuthStateChanged(auth,async u=>{
-  uid=u?u.uid:null;await R.onUser(u);
+  uid=u?u.uid:null;let ph=[];if(u){try{const d=await F.getDoc(F.doc(db,'meta','profs'));if(d.exists())ph=d.data().hashes||[]}catch(e){}}await R.onUser(u,ph);
   if(!u)return;
   try{const s=await F.getDoc(userDoc()),d=s.exists()?s.data():null;
     if(!R.synced(u.uid)){const m=R.merge(d);R.apply(m);await F.setDoc(userDoc(),m);R.markSynced(u.uid)}
