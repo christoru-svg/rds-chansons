@@ -236,6 +236,7 @@ nav.tabs .kb{position:relative;flex:1;max-width:120px;margin:0 4px;display:flex}
 .menu a{display:grid;grid-template-columns:24px minmax(0,1fr);gap:0 12px;align-items:center;padding:10px 12px;min-height:48px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:700;font-size:16px}
 .menu a:hover,.menu a:focus-visible{background:var(--raise)}
 .menu a svg{grid-row:1/span 2;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.menu a.sep{margin-top:4px;position:relative}.menu a.sep::before{content:"";position:absolute;left:12px;right:12px;top:-3px;border-top:1px solid var(--line)}
 .menu small{grid-column:2;font-weight:400;font-size:13px;color:var(--soft)}
 @media (prefers-reduced-motion:no-preference){.menu:not([hidden]){animation:pop .14s ease-out}@keyframes pop{from{opacity:0;transform:translateY(6px)}}}
 .sech{font-size:24px;margin:24px 4px 10px}
@@ -430,6 +431,7 @@ ul.list .open b .ni,.sc .op .ni{display:inline-block;width:16px;height:16px;marg
         <a role="menuitem" href="#profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Mon profil</a>
         <a role="menuitem" href="#parametres"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Paramètres</a>
         <a role="menuitem" href="#guide"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M8 7h7"/></svg>Guide<small>Types de chansons, prononciation</small></a>
+        <a role="menuitem" href="#" id="m-onb" class="sep"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg>Présentation<small>Revoir la découverte de l’appli</small></a>
       </div>
     </div>
   </nav>
@@ -496,10 +498,6 @@ ul.list .open b .ni,.sc .op .ni{display:inline-block;width:16px;height:16px;marg
         <div class="dline"><span class="note">Refrains en ligne</span><b id="recCount">0</b></div>
       </div>
       <p class="note">Un bouton « Enregistrer le refrain » apparaît sur la page de chaque chanson. Quand tu valides, le refrain est mis en ligne tout de suite pour tous les élèves.</p>
-      </div>
-      <h2 class="sech">Aide</h2>
-      <div class="dopts">
-        <div class="dline"><span>Présentation de l’appli</span><button class="ghost sm" id="o-replay">Revoir</button></div>
       </div>
       <h2 class="sech">Mes données</h2>
       <div class="dopts">
@@ -929,7 +927,7 @@ function closeOnb(){if($('onb').hidden)return;store.set('onb',1);$('onb').hidden
 $('o-next').onclick=()=>oi<2?oGo(oi+1):closeOnb();
 $('o-skip').onclick=closeOnb;
 $('o-acct').onclick=()=>{closeOnb();openAuth('up')};
-$('o-replay').onclick=openOnb;
+$('m-onb').onclick=e=>{e.preventDefault();closeMenu(true);openOnb()};
 $('onb').addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();oGo(oi+1)}if(e.key==='ArrowLeft'){e.preventDefault();oGo(oi-1)}});
 /* Pont avec Firebase (script module plus bas). */
 window.RODA={
