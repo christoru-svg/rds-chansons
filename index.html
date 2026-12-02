@@ -369,6 +369,11 @@ ul.list .open b .ni,.sc .op .ni{display:inline-block;width:16px;height:16px;marg
 .ptime{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}
 .popts{grid-column:1/-1;display:flex;gap:8px}
 .pchip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:none;font-size:14px;font-weight:700;color:var(--soft)}
+.pchip.pmod{margin-left:auto;color:var(--ink);border-color:var(--ink)}
+.ply.none{align-items:center}
+.ply.none>span:not(.pic){flex:1;min-width:0}
+.ply.none .pmod{flex:none;padding:0 10px}
+.pchip .rdot{width:10px;height:10px}
 .pchip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pchip[aria-pressed=true],.pchip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .ply.none{display:flex;gap:12px;padding:10px 14px;box-shadow:none;background:none;border:1px dashed var(--line)}
@@ -402,11 +407,11 @@ ul.list .open b .ni,.sc .op .ni{display:inline-block;width:16px;height:16px;marg
 @media (prefers-reduced-motion:reduce){.rec[data-st=rec] .rlive .rdot{animation:none}}
 .rsq{width:12px;height:12px;border-radius:3px;background:currentColor}
 #r-audio{display:none;width:100%;height:40px;margin:0 0 12px}
-.rec[data-st=review] #r-audio,.rec[data-st=saved] #r-audio{display:block}
+.rec[data-st=review] #r-audio{display:block}
 .ract{display:flex;flex-wrap:wrap;gap:8px}
 .ract>*{display:none}
 .ract .big{min-height:48px;font-size:16px;padding:0 18px;flex:1}
-.rec[data-st=idle] #r-start,.rec[data-st=rec] #r-stop,.rec[data-st=review] #r-redo,.rec[data-st=review] #r-save,.rec[data-st=saved] #r-new,.rec[data-st=saved] #r-del{display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.rec[data-st=idle] #r-start,.rec[data-st=idle] #r-cancel,.rec[data-st=idle] #r-del,.rec[data-st=rec] #r-stop,.rec[data-st=review] #r-redo,.rec[data-st=review] #r-save,.rec[data-st=review] #r-cancel{display:inline-flex;align-items:center;justify-content:center;gap:10px}
 .rgo{background:var(--card);color:var(--ink);border:2px solid var(--ink)}
 .rdel{color:light-dark(#b3261e,#ff8a80)}
 .pedit{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
@@ -545,6 +550,7 @@ ul.list .open b .ni,.sc .op .ni{display:inline-block;width:16px;height:16px;marg
         <button class="ghost" id="r-redo">Recommencer</button>
         <button class="big" id="r-save">Valider ce refrain</button>
         <button class="ghost" id="r-new">Réenregistrer</button>
+        <button class="ghost" id="r-cancel">Annuler</button>
         <button class="ghost rdel" id="r-del">Supprimer</button>
       </div>
       <p class="rerr" id="r-err" role="alert" hidden></p>
@@ -552,9 +558,9 @@ ul.list .open b .ni,.sc .op .ni{display:inline-block;width:16px;height:16px;marg
     <div class="ply" id="ply">
       <button class="pbtn" id="p-btn" data-au="" aria-label="Écouter le refrain"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.5-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1.2"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.2"/></svg></button>
       <div class="pmid"><b>Écouter le refrain</b><input type="range" id="p-seek" min="0" max="1000" value="0" aria-label="Position dans l’enregistrement"><span class="ptime"><span id="p-cur">0:00</span><span id="p-dur"></span></span></div>
-      <div class="popts"><button class="pchip" id="p-rate" aria-label="Vitesse de lecture">1×</button><button class="pchip" id="p-loop" aria-pressed="false" aria-label="Lecture en boucle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>Boucle</button></div>
+      <div class="popts"><button class="pchip" id="p-rate" aria-label="Vitesse de lecture">1×</button><button class="pchip" id="p-loop" aria-pressed="false" aria-label="Lecture en boucle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>Boucle</button><button class="pchip pmod" id="p-edit" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Modifier</button></div>
     </div>
-    <div class="ply none" id="ply-none"><span class="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><span><b>Refrain pas encore enregistré</b><small>En attendant, écoute une version sur YouTube.</small></span></div>
+    <div class="ply none" id="ply-none"><span class="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><span><b>Refrain pas encore enregistré</b><small>En attendant, écoute une version sur YouTube.</small></span><button class="pchip pmod" id="p-rec" hidden><span class="rdot" aria-hidden="true"></span>Enregistrer</button></div>
     <a class="yt" id="s-yt" target="_blank" rel="noopener"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#FF0033"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span><b id="s-ytl">Écouter sur YouTube</b><small id="s-yts"></small></span><svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a><div class="pedit" id="pedit" hidden><span class="rtag">Mode prof</span><button class="ghost sm" id="e-open">Modifier les paroles</button><span class="note" id="e-state"></span></div>
     <div class="editor" id="editor" hidden>
       <div class="rhead"><span class="rtag">Mode prof</span><b>Modifier les paroles</b></div>
@@ -796,21 +802,22 @@ $('e-reset').onclick=async()=>{const b=$('e-reset');if(b.dataset.c!=='1'){b.data
 let rec=null,recBlob=null,recT0=0,recTick=null,recStream=null,recCtx=null,recRaf=null;
 function recState(st,hint){$('rec').dataset.st=st;if(hint!=null)$('r-hint').textContent=hint;$('r-err').hidden=true}
 function recErr(m){$('r-err').textContent=m;$('r-err').hidden=false}
+let recOpen=false;
 function recSetup(s){
   editSetup(s);
-  $('rec').hidden=!profOn();if(!profOn())return;
-  const k=norm(s.t),loc=LOC[k],rem=REM[slugOf(s)],stat=s.a&&!rem&&!loc;recBlob=null;$('r-audio').removeAttribute('src');
-  const has=!!(loc||rem||s.a);
-  $('r-title').textContent=has?'Modifier le refrain':'Enregistrer le refrain';
-  $('r-new').textContent='Enregistrer une nouvelle version';$('r-save').textContent=has?'Remplacer le refrain':'Valider ce refrain';
-  $('r-del').hidden=stat;
-  if(!has){recState('idle','Chante le refrain tel que tu le lances dans la roda, 10 à 30 secondes.');return}
-  recState('saved',loc?'Ancien enregistrement resté sur cet appareil. Enregistre une nouvelle version pour le mettre en ligne.':rem?'Refrain en ligne : réécoute-le, ou enregistre une nouvelle version pour le remplacer.':'Refrain actuel de l’appli. Enregistre une nouvelle version pour le remplacer.');
-  const src=srcOf(s);
-  if(auBlobs[src])$('r-audio').src=auBlobs[src];
-  else if(!src.startsWith('fb:'))$('r-audio').src=src;
-  else if(window.FB)window.FB.getRefrain(src.split(':')[1]).then(b=>{auBlobs[src]=auBlobs[src]||URL.createObjectURL(b);if(current&&srcOf(current)===src&&$('rec').dataset.st==='saved')$('r-audio').src=auBlobs[src]}).catch(()=>{});
+  const on=profOn(),src=srcOf(s),k=norm(s.t),del=!!(LOC[k]||REM[slugOf(s)]);
+  $('p-edit').hidden=!on||!src;$('p-rec').hidden=!on||!!src||recOpen;
+  $('ply-none').querySelector('small').textContent=on?'Enregistre-le pour tes élèves.':'En attendant, écoute une version sur YouTube.';
+  if(!on||!recOpen){recOpen=false;$('rec').hidden=true;return}
+  if(!$('rec').hidden&&$('rec').dataset.st!=='idle')return;
+  $('rec').hidden=false;recBlob=null;$('r-audio').removeAttribute('src');
+  $('r-title').textContent=src?'Nouvelle version du refrain':'Enregistrer le refrain';
+  $('r-save').textContent=src?'Remplacer le refrain':'Valider ce refrain';
+  $('r-del').hidden=!del;
+  recState('idle',src?'Elle remplacera le refrain actuel pour tous les élèves.':'Chante le refrain tel que tu le lances dans la roda, 10 à 30 secondes.');
 }
+function recOpenUI(start){if(!current)return;recOpen=true;$('rec').hidden=true;$('ply').hidden=true;$('ply-none').hidden=true;recSetup(current);$('rec').scrollIntoView({block:'nearest'});if(start)recStart();else $('r-start').focus()}
+function recCloseUI(){recReset();$('r-audio').pause();recOpen=false;$('rec').hidden=true;if(current){setupPlayer(current);recSetup(current)}}
 function recStopAll(){clearInterval(recTick);cancelAnimationFrame(recRaf);if(recStream)recStream.getTracks().forEach(t=>t.stop());recStream=null;if(recCtx){recCtx.close().catch(()=>{});recCtx=null}}
 function recReset(){if(rec&&rec.state!=='inactive'){rec.onstop=null;rec.stop()}rec=null;recStopAll()}
 async function recStart(){
@@ -830,18 +837,20 @@ async function recStart(){
       g.clearRect(0,0,cv.width,cv.height);g.fillStyle=col;const w=cv.width/60;hist.forEach((v,i)=>{const h=Math.max(4,v*cv.height);g.fillRect(i*w+1,(cv.height-h)/2,w-3,h)});recRaf=requestAnimationFrame(draw)};draw()}catch(e){}
 }
 function recStop(){if(rec&&rec.state==='recording')rec.stop()}
+$('p-edit').onclick=()=>recOpenUI(false);$('p-rec').onclick=()=>recOpenUI(true);
+$('r-cancel').onclick=()=>{recCloseUI();($('p-edit').hidden?$('p-rec'):$('p-edit')).focus()};
 $('r-start').onclick=recStart;$('r-stop').onclick=recStop;
 $('r-redo').onclick=()=>{recBlob=null;$('r-audio').pause();recStart()};
 $('r-new').onclick=()=>{$('r-audio').pause();recStart()};
 $('r-save').onclick=async()=>{if(!recBlob||!current)return;$('r-audio').pause();const b=$('r-save');b.disabled=true;const was=b.textContent;b.textContent='Envoi…';
-  try{await uploadRefrain(current,recBlob);toast('Refrain mis en ligne');auKey=null}
+  try{await uploadRefrain(current,recBlob);toast('Refrain mis en ligne');auKey=null;recOpen=false;$('rec').hidden=true;setupPlayer(current);recSetup(current)}
   catch(e){recErr(e&&e.message==='big'?'Enregistrement trop long : garde le refrain seul, 40 secondes maximum.':e&&e.message==='offline'?'Connecte-toi avec ton compte prof pour mettre le refrain en ligne.':'Envoi impossible. Vérifie ta connexion et réessaie.')}
   finally{b.disabled=false;b.textContent=was}};
 $('r-del').onclick=async()=>{if(!current)return;const k=norm(current.t);if($('r-del').dataset.c!=='1'){$('r-del').dataset.c='1';$('r-del').textContent='Confirmer la suppression';setTimeout(()=>{$('r-del').dataset.c='';$('r-del').textContent='Supprimer'},4000);return}
   $('r-del').dataset.c='';$('r-del').textContent='Supprimer';
   if(auKey===srcOf(current)){AU.pause();auKey=null}
   try{if(REM[slugOf(current)]){if(!window.FB||!profOK)throw 0;await window.FB.delRefrain(slugOf(current))}}catch(e){recErr('Suppression impossible. Vérifie ta connexion.');return}
-  await idb.del(k).catch(()=>{});if(LOC[k]){URL.revokeObjectURL(LOC[k]);delete LOC[k]}$('recCount').textContent=recTotal();toast('Refrain supprimé');setupPlayer(current);recSetup(current);renderDeal(false)};
+  await idb.del(k).catch(()=>{});if(LOC[k]){URL.revokeObjectURL(LOC[k]);delete LOC[k]}$('recCount').textContent=recTotal();recOpen=false;$('rec').hidden=true;toast('Refrain supprimé');setupPlayer(current);recSetup(current);renderDeal(false)};
 $('profMode').checked=prof;$('profMode').onchange=e=>{prof=e.target.checked;store.set('prof',prof);toast(prof?'Mode prof activé':'Mode prof désactivé')};
 const PLAYSVG='<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.5-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1.2"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.2"/></svg>';
 const AU=new Audio();AU.preload='none';try{AU.preservesPitch=true;AU.webkitPreservesPitch=true}catch(e){}
@@ -866,14 +875,14 @@ const RATES=[1,.75,.5];
 $('p-rate').onclick=()=>{auRate=RATES[(RATES.indexOf(auRate)+1)%RATES.length];AU.playbackRate=auRate;$('p-rate').textContent=String(auRate).replace('.',',')+'×';$('p-rate').classList.toggle('on',auRate!==1);$('p-rate').setAttribute('aria-label','Vitesse de lecture : '+(auRate===1?'normale':String(auRate).replace('.',',')+' fois'))};
 $('p-loop').onclick=()=>{AU.loop=!AU.loop;$('p-loop').setAttribute('aria-pressed',AU.loop)};
 function setupPlayer(s){
-  $('ply').hidden=!srcOf(s);$('ply-none').hidden=!!srcOf(s);$('p-btn').dataset.au=srcOf(s)||'';
+  $('ply').hidden=!srcOf(s)||recOpen;$('ply-none').hidden=!!srcOf(s)||recOpen;$('p-btn').dataset.au=srcOf(s)||'';
   if(srcOf(s)!==auKey){$('p-seek').value=0;$('p-seek').style.setProperty('--p','0%');$('p-cur').textContent='0:00';$('p-dur').textContent=''}
   syncAU();
 }
 function openSong(s,list){
   if(list)ctx=list;current=s;const ix=ctx.findIndex(x=>x.t===s.t);$('prev').disabled=ix<=0;$('next').disabled=ix<0||ix>=ctx.length-1;$('s-title').textContent=s.t;{const LV=DATA.levels.find(x=>x.name===s.lv)||DATA.levels[lvIndex()];const d=document.createElement('span');d.className='dot';d.style.background=knotBg(LV);const t=document.createElement('span');t.textContent=s.lv;$('s-lvl').replaceChildren(d,t)}renderLyrics(s);
   {const own=/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(s.yt||'');$('s-yt').href=own?s.yt:'https://www.youtube.com/results?search_query='+encodeURIComponent('capoeira '+s.t.toLowerCase());$('s-ytl').textContent=own?'Voir la vidéo':'Écouter sur YouTube';$('s-yts').textContent=own?'La version choisie par le prof':'Chercher des versions de cette chanson'}
-  setupPlayer(s);recSetup(s);syncSt();$('sheet').style.setProperty('--fs',fs+'px');$('s-note').value=noteOf(s);$('s-ns').textContent='';
+  recReset();recOpen=false;$('rec').hidden=true;setupPlayer(s);recSetup(s);syncSt();$('sheet').style.setProperty('--fs',fs+'px');$('s-note').value=noteOf(s);$('s-ns').textContent='';
   $('sheet').hidden=false;$('sheet').scrollTop=0;document.body.style.overflow='hidden';$('close').focus();
 }
 let noteT=null;
