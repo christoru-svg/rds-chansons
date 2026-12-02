@@ -422,12 +422,23 @@ ul.list .open b .ni,.sc .op .ni{display:inline-block;width:16px;height:16px;marg
 .editor textarea{display:block;width:100%;min-height:240px;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--bg);font:inherit;font-size:16px;line-height:1.5;color:var(--ink);resize:vertical;field-sizing:content}
 .editor textarea:focus{outline:none;border-color:var(--ink)}
 .eprev{display:flex;flex-direction:column;gap:2px;font-size:17px;line-height:1.4}
-.eprev button{display:block;width:100%;min-height:36px;padding:4px 10px;border:0;border-radius:10px;background:none;text-align:left;font:inherit;color:inherit}
+.eprev button{display:block;width:100%;min-height:36px;padding:4px 10px;border:0;border-radius:10px;background:none;text-align:left;font:inherit;font-weight:400;color:inherit}
 .eprev button[aria-pressed=true]{font-weight:700;background:var(--raise)}
 .eprev .gap{height:10px}
 .eact{display:flex;gap:8px;margin-top:14px}
 .eact .big{flex:1;min-height:48px;font-size:16px}
 .editor .link.rdel{margin-top:6px;padding-left:0}
+.addsong{width:100%;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px;border-style:dashed}
+.addsong svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
+#addsong .rtag{align-self:center;margin-bottom:10px}
+.ain textarea{width:100%;min-height:200px;padding:12px 14px;border:2px solid transparent;border-radius:14px;background:var(--card);box-shadow:var(--lift);font:inherit;font-size:16px;font-weight:400;line-height:1.5;color:var(--ink);resize:vertical;field-sizing:content}
+.ain textarea:focus{outline:none;border-color:var(--ink)}
+.nsm{font-size:13px;font-weight:400;color:var(--soft)}
+.nlv{display:flex;flex-wrap:wrap;gap:8px}
+.nlv button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 10px;border:2px solid var(--line);border-radius:999px;background:var(--card);font-size:14px;font-weight:700;color:var(--ink)}
+.nlv button .knot{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.nlv button[aria-pressed=true]{border-color:var(--ink);background:var(--raise)}
+#n-prev:empty::before{content:"Les lignes apparaîtront ici.";font-size:14px;color:var(--soft)}
 .rerr{margin:10px 0 0;font-size:14px;color:light-dark(#b3261e,#ff8a80)}
 </style>
 </head>
@@ -470,6 +481,7 @@ ul.list .open b .ni,.sc .op .ni{display:inline-block;width:16px;height:16px;marg
     <section class="view" id="v-chansons" hidden>
       <div class="prog" id="prog"><div class="bar" id="progbar"><i class="s3"></i><i class="s2"></i><i class="s1"></i></div><b id="progtxt"></b></div>
       <div class="legend" id="legend"></div>
+      <button class="ghost addsong" id="addSong" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter une chanson</button>
       <input class="search" id="q" type="search" placeholder="Chercher un titre ou un mot des paroles" autocomplete="off">
       <div class="filt" role="group" aria-label="Filtrer"><button data-f="all" aria-pressed="true">Toutes</button><button data-f="new" aria-pressed="false">À découvrir</button><button data-f="wip" aria-pressed="false">En cours</button><button data-f="done" aria-pressed="false">Maîtrisées</button></div>
       <p class="count" id="count"></p>
@@ -599,6 +611,21 @@ ul.list .open b .ni,.sc .op .ni{display:inline-block;width:16px;height:16px;marg
     <p class="afine up">Ton compte sert seulement à sauvegarder ta progression. Ton email n’est partagé avec personne.</p>
   </form>
 </div>
+<div class="auth" id="addsong" hidden role="dialog" aria-modal="true" aria-labelledby="n-title">
+  <div class="abar"><button class="round" id="n-close" aria-label="Fermer">✕</button></div>
+  <form class="ain" id="n-form" novalidate>
+    <span class="rtag">Mode prof</span>
+    <h2 id="n-title">Nouvelle chanson</h2>
+    <p class="alead">Elle apparaîtra tout de suite chez tous les élèves des niveaux choisis.</p>
+    <label class="fld"><span>Titre</span><input id="n-t" type="text" autocomplete="off" placeholder="Ex. : Paranauê"></label>
+    <div class="fld"><span id="n-lvl-l">Niveaux</span><div class="nlv" id="n-lvls" role="group" aria-labelledby="n-lvl-l"></div><small class="nsm">Elle sera aussi dans « Tout le répertoire ».</small></div>
+    <label class="fld"><span>Paroles</span><small class="nsm">Une ligne par vers. Laisse une ligne vide entre deux parties.</small><textarea id="n-x" rows="8" spellcheck="false"></textarea></label>
+    <div class="fld"><span>Les chœurs</span><small class="nsm">Touche une ligne pour la mettre en gras.</small><div class="eprev" id="n-prev"></div></div>
+    <label class="fld"><span>Lien YouTube (facultatif)</span><input id="n-yt" type="url" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…"></label>
+    <p class="aerr" id="n-err" role="alert" hidden></p>
+    <button class="big wide" id="n-save">Ajouter la chanson</button>
+  </form>
+</div>
 <div class="onb" id="onb" hidden role="dialog" aria-modal="true" aria-label="Présentation de l’appli">
   <div class="otop"><button type="button" class="link soft" id="o-skip">Passer</button></div>
   <div class="track" id="o-track">
@@ -725,6 +752,7 @@ function renderList(){
   const wip=cnt[1]+cnt[2];$('progtxt').textContent=cnt[3]?cnt[3]+' maîtrisée'+(cnt[3]>1?'s':''):wip?wip+' en cours':'À toi de jouer';
   $('legend').innerHTML='';[[2,'en solo'],[1,'chœurs'],[0,'à découvrir']].forEach(([v,l])=>{const sp=document.createElement('span');sp.textContent=cnt[v]+' '+l;$('legend').append(sp)});
   $('count').textContent=`${rows.length} chanson${rows.length>1?'s':''}${q?' trouvée'+(rows.length>1?'s':''):''} · touche le statut pour le changer`;
+  $('addSong').hidden=!profOn();
   const ul=$('list');ul.innerHTML='';
   if(!rows.length){const li=document.createElement('li');li.className='empty';li.style.border='0';li.textContent=q?'Aucune chanson ne correspond.':{done:'Pas encore de chanson maîtrisée. Ça viendra !',wip:'Aucune chanson en cours. Pioche-en une pour commencer.',new:'Tu as déjà essayé toutes les chansons de ce niveau. Bravo !',all:'Aucune chanson.'}[filt];ul.append(li);return}
   rows.forEach(s=>{
@@ -746,7 +774,7 @@ const LOC={};let prof=store.get('prof',false);
 const PROF_SHA=['87ca741c0664be5ba4bf85ffa90902a1778067de784f654bdb2a14ee0c685d40'];
 let user=null,profOK=false;
 async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-async function setUser(u){user=u||null;let ok=false;try{ok=!!(user&&user.email&&user.emailVerified!==false&&PROF_SHA.includes(await sha256(user.email.trim().toLowerCase())))}catch(e){}profOK=ok;$('profSec').hidden=!ok;if(current)recSetup(current)}
+async function setUser(u){user=u||null;let ok=false;try{ok=!!(user&&user.email&&user.emailVerified!==false&&PROF_SHA.includes(await sha256(user.email.trim().toLowerCase())))}catch(e){}profOK=ok;$('profSec').hidden=!ok;if(current)recSetup(current);if(DATA)renderList()}
 const profOn=()=>profOK&&prof;
 const idb=(()=>{let db=null;const open=()=>db||(db=new Promise((ok,ko)=>{try{const r=indexedDB.open('roda',1);r.onupgradeneeded=()=>r.result.createObjectStore('refrains');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}}));
   const tx=(m,f)=>open().then(d=>new Promise((ok,ko)=>{const t=d.transaction('refrains',m),st=t.objectStore('refrains'),q=f(st);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)}));
@@ -765,40 +793,72 @@ async function uploadRefrain(s,blob){
 /* Paroles modifiées par le prof : edits/{slug} dans Firestore, appliquées par-dessus songs.json. */
 let EDITS={};const ORIG={};
 function applyEdits(map){EDITS=map||{};if(!DATA)return;
-  for(const lv of DATA.levels)for(const s of lv.songs){const k=slugOf(s),e=EDITS[k];
-    if(e&&typeof e.x==='string'){if(!ORIG[k])ORIG[k]={x:s.x,c:s.c};s.x=e.x;s.c=e.c||[]}
+  for(const lv of DATA.levels)lv.songs=lv.songs.filter(s=>!s._add);
+  for(const k in EDITS){const e=EDITS[k];if(!e.add||typeof e.x!=='string')continue;const ids=new Set([...(e.levels||[]),'tout']);
+    for(const lv of DATA.levels)if(ids.has(lv.id)){const s={t:e.t,x:e.x,c:e.c||[],_add:1};if(e.yt)s.yt=e.yt;lv.songs.push(s);lv.songs.sort((a,b)=>norm(a.t).localeCompare(norm(b.t)))}}
+  for(const lv of DATA.levels)for(const s of lv.songs){const k=slugOf(s),e=EDITS[k];if(s._add)continue;
+    if(e&&!e.add&&typeof e.x==='string'){if(!ORIG[k])ORIG[k]={x:s.x,c:s.c};s.x=e.x;s.c=e.c||[]}
     else if(ORIG[k]){s.x=ORIG[k].x;s.c=ORIG[k].c}}
   for(const k in ORIG)if(!EDITS[k])delete ORIG[k];
   const upd=o=>{const lvS=DATA.levels.flatMap(l=>l.songs).find(x=>slugOf(x)===slugOf(o));if(lvS){o.x=lvS.x;o.c=lvS.c}};
   if(typeof ctx!=='undefined'&&ctx)ctx.forEach(upd);
-  if(current){upd(current);if($('editor').hidden)renderLyrics(current);editSetup(current)}
+  if(current&&current._add&&!DATA.levels.some(l=>l.songs.some(x=>slugOf(x)===slugOf(current)))){closeSong();toast('Chanson supprimée')}
+  else if(current){upd(current);if($('editor').hidden)renderLyrics(current);editSetup(current)}
   renderList();renderDeal(false)}
 let eFlags=[],eLines=[];
 function editSetup(s){const on=profOn()&&!!s;$('pedit').hidden=!on||!$('editor').hidden;if(!on){editClose();return}
-  const e=EDITS[slugOf(s)];$('e-state').textContent=e?'Paroles modifiées par toi':'';}
-function ePrev(){const box=$('e-prev');box.replaceChildren(...eLines.map((l,i)=>{if(!l.trim()){const d=document.createElement('div');d.className='gap';return d}
-  const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',!!eFlags[i]);b.onclick=()=>{eFlags[i]=!eFlags[i];b.setAttribute('aria-pressed',eFlags[i])};return b}))}
+  const e=EDITS[slugOf(s)];$('e-state').textContent=e?(e.add?'Chanson ajoutée par toi':'Paroles modifiées par toi'):'';}
+function choRender(box,lines,flags){box.replaceChildren(...lines.map((l,i)=>{if(!l.trim()){const d=document.createElement('div');d.className='gap';return d}
+  const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',!!flags[i]);b.onclick=()=>{flags[i]=!flags[i];b.setAttribute('aria-pressed',flags[i])};return b}))}
+function realign(ol,of,nl){const cho=new Set(ol.filter((l,i)=>of[i]).map(l=>l.trim()));
+  let a=0;while(a<nl.length&&a<ol.length&&nl[a]===ol[a])a++;
+  let b=0;while(b<nl.length-a&&b<ol.length-a&&nl[nl.length-1-b]===ol[ol.length-1-b])b++;
+  return nl.map((l,i)=>i<a?of[i]:i>=nl.length-b?of[ol.length-(nl.length-i)]:cho.has(l.trim()))}
+function ePrev(){choRender($('e-prev'),eLines,eFlags)}
 function editOpen(){if(!current||!profOn())return;eLines=current.x.split('\n');const C=new Set(current.c||[]);eFlags=eLines.map((_,i)=>C.has(i));
-  $('e-text').value=current.x;$('e-err').hidden=true;$('e-reset').hidden=!EDITS[slugOf(current)];ePrev();
+  $('e-text').value=current.x;$('e-err').hidden=true;$('e-reset').hidden=!EDITS[slugOf(current)];$('e-reset').dataset.c='';$('e-reset').textContent=resetLbl();ePrev();
   $('editor').hidden=false;$('pedit').hidden=true;$('s-text').hidden=true;$('s-key').hidden=true;$('e-text').focus()}
 function editClose(){if($('editor').hidden)return;$('editor').hidden=true;$('s-text').hidden=false;if(current){renderLyrics(current);editSetup(current)}}
 $('e-open').onclick=editOpen;$('e-cancel').onclick=()=>{editClose();$('e-open').focus()};
-$('e-text').oninput=()=>{const nl=$('e-text').value.split('\n'),ol=eLines,of=eFlags;const cho=new Set(ol.filter((l,i)=>of[i]).map(l=>l.trim()));
-  let a=0;while(a<nl.length&&a<ol.length&&nl[a]===ol[a])a++;
-  let b=0;while(b<nl.length-a&&b<ol.length-a&&nl[nl.length-1-b]===ol[ol.length-1-b])b++;
-  eFlags=nl.map((l,i)=>i<a?of[i]:i>=nl.length-b?of[ol.length-(nl.length-i)]:cho.has(l.trim()));eLines=nl;ePrev()};
+$('e-text').oninput=()=>{const nl=$('e-text').value.split('\n');eFlags=realign(eLines,eFlags,nl);eLines=nl;ePrev()};
 $('e-save').onclick=async()=>{if(!current)return;const x=$('e-text').value.replace(/\s+$/,'').replace(/\r/g,'');
   if(!x.trim()){$('e-err').textContent='Les paroles ne peuvent pas être vides.';$('e-err').hidden=false;return}
   const L=x.split('\n'),c=L.map((l,i)=>eFlags[i]&&l.trim()?i:-1).filter(i=>i>=0);
   if(!window.FB||!profOK){$('e-err').textContent='Connecte-toi avec ton compte prof pour enregistrer.';$('e-err').hidden=false;return}
   const btn=$('e-save');btn.disabled=true;btn.textContent='Envoi…';
-  try{await window.FB.putEdit(slugOf(current),{t:current.t,x,c});const m={...EDITS,[slugOf(current)]:{x,c}};$('editor').hidden=true;$('s-text').hidden=false;applyEdits(m);toast('Paroles mises à jour pour tous');$('e-open').focus()}
+  try{await window.FB.putEdit(slugOf(current),{t:current.t,x,c});const m={...EDITS,[slugOf(current)]:{...(EDITS[slugOf(current)]||{}),x,c}};$('editor').hidden=true;$('s-text').hidden=false;applyEdits(m);toast('Paroles mises à jour pour tous');$('e-open').focus()}
   catch(e){$('e-err').textContent=e&&e.code==='permission-denied'?'Firebase refuse l’enregistrement : les règles Firestore doivent être mises à jour (voir firestore.rules).':'Enregistrement impossible. Vérifie ta connexion et réessaie.';$('e-err').hidden=false}
   finally{btn.disabled=false;btn.textContent='Enregistrer pour tous'}};
-$('e-reset').onclick=async()=>{const b=$('e-reset');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer : revenir au texte d’origine';setTimeout(()=>{b.dataset.c='';b.textContent='Revenir au texte d’origine'},4000);return}
-  b.dataset.c='';b.textContent='Revenir au texte d’origine';
-  try{await window.FB.delEdit(slugOf(current));const m={...EDITS};delete m[slugOf(current)];$('editor').hidden=true;$('s-text').hidden=false;applyEdits(m);toast('Texte d’origine rétabli')}
+const resetLbl=()=>current&&EDITS[slugOf(current)]&&EDITS[slugOf(current)].add?'Supprimer cette chanson':'Revenir au texte d’origine';
+$('e-reset').onclick=async()=>{const b=$('e-reset');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer : '+resetLbl().toLowerCase();setTimeout(()=>{b.dataset.c='';b.textContent=resetLbl()},4000);return}
+  b.dataset.c='';const wasAdd=!!(EDITS[slugOf(current)]||{}).add;b.textContent=resetLbl();
+  try{await window.FB.delEdit(slugOf(current));const m={...EDITS};delete m[slugOf(current)];$('editor').hidden=true;$('s-text').hidden=false;applyEdits(m);if(!wasAdd)toast('Texte d’origine rétabli')}
   catch(e){$('e-err').textContent='Impossible pour le moment. Vérifie ta connexion.';$('e-err').hidden=false}};
+/* Ajouter une chanson (mode prof) : stockée dans edits/{slug} avec add:true et ses niveaux. */
+let nLines=[],nFlags=[],nLv=new Set(),addReturn=null;
+function nLvRender(){const box=$('n-lvls');box.replaceChildren(...DATA.levels.filter(l=>l.id!=='tout').map(L=>{const b=document.createElement('button');b.type='button';const k=document.createElement('span');k.className='knot';k.style.background=knotBg(L);b.append(k,L.name);b.setAttribute('aria-pressed',nLv.has(L.id));b.onclick=()=>{nLv.has(L.id)?nLv.delete(L.id):nLv.add(L.id);b.setAttribute('aria-pressed',nLv.has(L.id))};return b}))}
+function openAdd(){if(!profOn()||!DATA)return;addReturn=document.activeElement;['n-t','n-x','n-yt'].forEach(i=>{$(i).value='';$(i).removeAttribute('aria-invalid')});$('n-err').hidden=true;
+  nLv=new Set([level==='tout'?'debutants':level]);nLvRender();nLines=[];nFlags=[];choRender($('n-prev'),[],[]);
+  $('addsong').hidden=false;$('addsong').scrollTop=0;document.body.style.overflow='hidden';$('n-t').focus()}
+function closeAdd(){if($('addsong').hidden)return;$('addsong').hidden=true;document.body.style.overflow='';addReturn&&addReturn.focus&&addReturn.focus()}
+$('addSong').onclick=openAdd;$('n-close').onclick=closeAdd;
+$('n-x').oninput=()=>{const nl=$('n-x').value.split('\n');nFlags=realign(nLines,nFlags,nl);nLines=nl;choRender($('n-prev'),nLines,nFlags)};
+$('n-form').onsubmit=async e=>{e.preventDefault();const err=[],T=$('n-t'),X=$('n-x'),Y=$('n-yt');[T,X,Y].forEach(i=>i.removeAttribute('aria-invalid'));
+  const t=T.value.trim().replace(/\s+/g,' ').toUpperCase(),k=norm(t).replace(/ /g,'-'),x=X.value.replace(/\r/g,'').replace(/\s+$/,''),yt=Y.value.trim();
+  if(!k){err.push('Ajoute un titre.');T.setAttribute('aria-invalid','true')}
+  else if(DATA.levels.some(l=>l.songs.some(s=>slugOf(s)===k))){err.push('Une chanson porte déjà ce titre.');T.setAttribute('aria-invalid','true')}
+  if(!nLv.size)err.push('Choisis au moins un niveau.');
+  if(!x.trim()){err.push('Ajoute les paroles.');X.setAttribute('aria-invalid','true')}
+  if(yt&&!/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(yt)){err.push('Le lien doit être une adresse YouTube.');Y.setAttribute('aria-invalid','true')}
+  $('n-err').textContent=err.join(' ');$('n-err').hidden=!err.length;if(err.length)return;
+  if(!window.FB||!profOK){$('n-err').textContent='Connecte-toi avec ton compte prof pour ajouter une chanson.';$('n-err').hidden=false;return}
+  const L=x.split('\n'),c=L.map((l,i)=>nFlags[i]&&l.trim()?i:-1).filter(i=>i>=0),levels=DATA.levels.filter(l=>nLv.has(l.id)).map(l=>l.id);
+  const d={t,x,c,levels,add:true};if(yt)d.yt=yt;
+  const btn=$('n-save');btn.disabled=true;btn.textContent='Envoi…';
+  try{await window.FB.putEdit(k,d);applyEdits({...EDITS,[k]:d});closeAdd();toast('Chanson ajoutée pour tous');
+    const LV=DATA.levels.find(l=>l.id===levels[0]),s=LV.songs.find(s=>slugOf(s)===k);if(s)openSong({...s,lv:LV.name},[{...s,lv:LV.name}])}
+  catch(e){$('n-err').textContent=e&&e.code==='permission-denied'?'Firebase refuse l’ajout : vérifie que tu es connecté avec ton compte prof.':'Ajout impossible. Vérifie ta connexion et réessaie.';$('n-err').hidden=false}
+  finally{btn.disabled=false;btn.textContent='Ajouter la chanson'}};
 let rec=null,recBlob=null,recT0=0,recTick=null,recStream=null,recCtx=null,recRaf=null;
 function recState(st,hint){$('rec').dataset.st=st;if(hint!=null)$('r-hint').textContent=hint;$('r-err').hidden=true}
 function recErr(m){$('r-err').textContent=m;$('r-err').hidden=false}
@@ -851,7 +911,7 @@ $('r-del').onclick=async()=>{if(!current)return;const k=norm(current.t);if($('r-
   if(auKey===srcOf(current)){AU.pause();auKey=null}
   try{if(REM[slugOf(current)]){if(!window.FB||!profOK)throw 0;await window.FB.delRefrain(slugOf(current))}}catch(e){recErr('Suppression impossible. Vérifie ta connexion.');return}
   await idb.del(k).catch(()=>{});if(LOC[k]){URL.revokeObjectURL(LOC[k]);delete LOC[k]}$('recCount').textContent=recTotal();recOpen=false;$('rec').hidden=true;toast('Refrain supprimé');setupPlayer(current);recSetup(current);renderDeal(false)};
-$('profMode').checked=prof;$('profMode').onchange=e=>{prof=e.target.checked;store.set('prof',prof);toast(prof?'Mode prof activé':'Mode prof désactivé')};
+$('profMode').checked=prof;$('profMode').onchange=e=>{prof=e.target.checked;store.set('prof',prof);if(DATA)renderList();toast(prof?'Mode prof activé':'Mode prof désactivé')};
 const PLAYSVG='<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.5-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1.2"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.2"/></svg>';
 const AU=new Audio();AU.preload='none';try{AU.preservesPitch=true;AU.webkitPreservesPitch=true}catch(e){}
 let auKey=null,auRate=1,auBusy=false;const auBlobs={};
@@ -1043,7 +1103,7 @@ $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 document.addEventListener('keydown',e=>{if($('sheet').hidden||!$('pk').hidden||!$('editor').hidden||['TEXTAREA','INPUT'].includes(document.activeElement.tagName))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 $('smaller').onclick=()=>{fs=Math.max(15,fs-2);store.set('fs',fs);$('sheet').style.setProperty('--fs',fs+'px')};
 $('bigger').onclick=()=>{fs=Math.min(34,fs+2);store.set('fs',fs);$('sheet').style.setProperty('--fs',fs+'px')};
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('onb').hidden)closeOnb();else if(!$('auth').hidden)closeAuth();else if(!$('menu').hidden)closeMenu(true);else if(!$('pk').hidden)closePicker();else if(!$('lvpk').hidden)closeLv();else if(!$('sheet').hidden)closeSong()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('onb').hidden)closeOnb();else if(!$('addsong').hidden)closeAdd();else if(!$('auth').hidden)closeAuth();else if(!$('menu').hidden)closeMenu(true);else if(!$('pk').hidden)closePicker();else if(!$('lvpk').hidden)closeLv();else if(!$('sheet').hidden)closeSong()});
 $('copy').onclick=async()=>{
   const cur=draws()[key()];if(!cur){toast('Pioche d’abord des chansons');return}
   const L=DATA.levels[lvIndex()];const txt='Chansons à étudier ('+L.name+') :\n'+cur.titles.map((t,i)=>(i+1)+'. '+t).join('\n');
@@ -1084,7 +1144,7 @@ window.FB={
   putRefrain:async(k,title,blob)=>{const at=Date.now(),b=F.writeBatch(db);
     b.set(F.doc(db,'refrains',k),{t:title,type:blob.type||'audio/mp4',b:F.Bytes.fromUint8Array(new Uint8Array(await blob.arrayBuffer())),at});
     b.set(F.doc(db,'meta','refrains'),{list:{[k]:at}},{merge:true});await b.commit()},
-  putEdit:(k,v)=>F.setDoc(F.doc(db,'edits',k),{...v,at:Date.now()}),
+  putEdit:(k,v)=>F.setDoc(F.doc(db,'edits',k),{...v,at:Date.now()},{merge:true}),
   delEdit:k=>F.deleteDoc(F.doc(db,'edits',k)),
   delRefrain:async k=>{const b=F.writeBatch(db);b.delete(F.doc(db,'refrains',k));b.update(F.doc(db,'meta','refrains'),{['list.'+k]:F.deleteField()});await b.commit()}
 };
