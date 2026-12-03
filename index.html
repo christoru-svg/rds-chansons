@@ -183,8 +183,11 @@ body[data-view=guide] #levels,body[data-view=guide] #cumulWrap{display:none}
 .prog .bar i.s3{background:var(--acc)}
 .prog .bar i.s2{background:color-mix(in srgb,var(--acc) 60%,var(--line))}
 .prog .bar i.s1{background:color-mix(in srgb,var(--acc) 30%,var(--line))}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft);margin:-6px 0 12px}
-.legend span{white-space:nowrap}
+/* Pastilles de statut : même couleur que leur segment dans la barre de progression. */
+.filt .d{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+.filt .d.s3{background:var(--acc)}.filt .d.s2{background:color-mix(in srgb,var(--acc) 60%,var(--line))}
+.filt .d.s1{background:color-mix(in srgb,var(--acc) 30%,var(--line))}.filt .d.s0{border:1.5px solid var(--soft)}
+.filt button[aria-pressed=true] .d{box-shadow:0 0 0 1.5px var(--bg)}
 .round{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-weight:700}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--btn);color:var(--btnInk);padding:10px 18px;border-radius:999px;font-size:15px;z-index:30}
 .toast[hidden]{display:none}
@@ -541,10 +544,9 @@ ul.list li>.fav{position:absolute;right:-8px;top:6px}
     </section>
     <section class="view" id="v-chansons" hidden>
       <div class="prog" id="prog"><div class="bar" id="progbar"><i class="s3"></i><i class="s2"></i><i class="s1"></i></div><b id="progtxt"></b></div>
-      <div class="legend" id="legend"></div>
       <button class="ghost addsong" id="addSong" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter une chanson</button>
       <div class="sbox"><input class="search" id="q" type="search" placeholder="Chercher un titre ou un mot des paroles" autocomplete="off"><button class="qclr" id="qclr" type="button" aria-label="Effacer la recherche" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-      <div class="filt" role="group" aria-label="Filtrer"><button data-f="all" aria-pressed="true">Toutes<span class="n"></span></button><button data-f="fav" aria-pressed="false">★ Favoris<span class="n"></span></button><button data-f="new" aria-pressed="false">À découvrir<span class="n"></span></button><button data-f="wip" aria-pressed="false">En cours<span class="n"></span></button><button data-f="done" aria-pressed="false">Maîtrisées<span class="n"></span></button></div>
+      <div class="filt" role="group" aria-label="Filtrer"><button data-f="all" aria-pressed="true">Toutes<span class="n"></span></button><button data-f="fav" aria-pressed="false">★ Favoris<span class="n"></span></button><button data-f="done" aria-pressed="false"><i class="d s3" aria-hidden="true"></i>Maîtrisées<span class="n"></span></button><button data-f="solo" aria-pressed="false"><i class="d s2" aria-hidden="true"></i>Solo<span class="n"></span></button><button data-f="cho" aria-pressed="false"><i class="d s1" aria-hidden="true"></i>Chœurs<span class="n"></span></button><button data-f="new" aria-pressed="false"><i class="d s0" aria-hidden="true"></i>À découvrir<span class="n"></span></button></div>
       <div class="tfilt"><label class="sel"><span>Type</span><select id="fType"><option value="">Tous</option></select></label><label class="sel"><span>Style</span><select id="fStyle"><option value="">Tous</option></select></label></div>
       <div class="count"><span id="count" aria-live="polite"></span><button class="reset" id="reset" type="button" hidden>Effacer les filtres</button></div>
       <ul class="list" id="list"></ul>
@@ -849,11 +851,10 @@ function renderList(){
   $('reset').hidden=!filtered;$('qclr').hidden=!$('q').value;
   const bars=$('progbar').children;[3,2,1].forEach((v,i)=>bars[i].style.width=(p.length?cnt[v]/p.length*100:0)+'%');
   const wip=cnt[1]+cnt[2];$('progtxt').textContent=cnt[3]?cnt[3]+' maîtrisée'+(cnt[3]>1?'s':''):wip?wip+' en cours':'À toi de jouer';
-  $('legend').innerHTML='';[[2,'en solo'],[1,'chœurs'],[0,'à découvrir']].forEach(([v,l])=>{const sp=document.createElement('span');sp.textContent=cnt[v]+' '+l;$('legend').append(sp)});
-  $('count').textContent=`${rows.length} chanson${rows.length>1?'s':''}${q||fT||fS?' trouvée'+(rows.length>1?'s':''):''}`+(fS&&fS!=='Tous styles'&&fS!=='Maculelê'?', avec celles de tous styles':'')+(fT||fS||!rows.length?'':' · touche le statut pour le changer');
+  $('count').textContent=`${rows.length} chanson${rows.length>1?'s':''}${q||fT||fS?' trouvée'+(rows.length>1?'s':''):''}`+(fS&&fS!=='Tous styles'&&fS!=='Maculelê'?', avec celles de tous styles':'')+(filtered||!rows.length?'':' · touche le statut pour le changer');
   $('addSong').hidden=!profOn();
   const ul=$('list');ul.innerHTML='';
-  if(!rows.length){const li=document.createElement('li');li.className='empty';li.style.border='0';li.textContent=q||fT||fS?'Aucune chanson ne correspond'+(q?' à « '+$('q').value.trim()+' »':'')+(filt!=='all'?' dans ce filtre':'')+'.':{fav:'Pas encore de favori ici. Touche l’étoile d’une chanson pour la retrouver dans cette liste.',done:'Pas encore de chanson maîtrisée. Ça viendra !',wip:'Aucune chanson en cours. Pioche-en une pour commencer.',new:'Tu as déjà essayé toutes les chansons de ce niveau. Bravo !',all:'Aucune chanson.'}[filt];if(filtered||q){const r=document.createElement('button');r.type='button';r.className='reset';r.textContent=filtered&&q?'Tout effacer':q?'Effacer la recherche':'Effacer les filtres';r.onclick=()=>{$('q').value='';resetFilters()};li.append(r)}ul.append(li);return}
+  if(!rows.length){const li=document.createElement('li');li.className='empty';li.style.border='0';li.textContent=q||fT||fS?'Aucune chanson ne correspond'+(q?' à « '+$('q').value.trim()+' »':'')+(filt!=='all'?' dans ce filtre':'')+'.':{fav:'Pas encore de favori ici. Touche l’étoile d’une chanson pour la retrouver dans cette liste.',done:'Pas encore de chanson maîtrisée. Ça viendra !',solo:'Aucune chanson que tu chantes en solo pour l’instant.',cho:'Aucune chanson où tu connais seulement les chœurs.',new:'Tu as déjà essayé toutes les chansons de ce niveau. Bravo !',all:'Aucune chanson.'}[filt];if(filtered||q){const r=document.createElement('button');r.type='button';r.className='reset';r.textContent=filtered&&q?'Tout effacer':q?'Effacer la recherche':'Effacer les filtres';r.onclick=()=>{$('q').value='';resetFilters()};li.append(r)}ul.append(li);return}
   rows.forEach(s=>{
     const li=document.createElement('li');
     const o=document.createElement('button');o.className='open';const b=document.createElement('b');b.textContent=s.t;if(noteOf(s))b.insertAdjacentHTML('beforeend',NOTESVG);const sp=document.createElement('span');sp.textContent=s.x.split('\n').find(l=>l.trim())||'';o.append(b,sp);o.onclick=()=>openSong(s,rows);
@@ -867,7 +868,7 @@ function fillSel(sel,vals,order){const cur=sel.value,have=order.filter(v=>vals.h
   if(sel.dataset.k!==have.join('|')){sel.dataset.k=have.join('|');sel.replaceChildren(new Option('Tous',''),...have.map(v=>new Option(v,v)))}
   sel.value=have.includes(cur)?cur:'';sel.closest('.sel').classList.toggle('on',!!sel.value)}
 function tsOptions(p){fillSel($('fType'),new Set(p.map(s=>s.type).filter(Boolean)),T_ORDER);fillSel($('fStyle'),new Set(p.map(s=>s.style).filter(Boolean)),S_ORDER)}
-const FILT={all:()=>true,fav:(v,s)=>isFav(s),new:v=>v===0,wip:v=>v===1||v===2,done:v=>v===3};
+const FILT={all:()=>true,fav:(v,s)=>isFav(s),new:v=>v===0,solo:v=>v===2,cho:v=>v===1,done:v=>v===3};
 /* Un style inclut les chansons « Tous styles », sauf le Maculelê. */
 const mTS=(s,t,y)=>(!t||s.type===t)&&(!y||s.style===y||(s.style==='Tous styles'&&y!=='Maculelê'));
 function optCount(sel,f){for(const o of sel.options)if(o.value){const n=f(o.value);o.textContent=o.value+' · '+n;o.disabled=!n&&!o.selected}}
