@@ -103,12 +103,19 @@ main{padding:16px 0 calc(110px + env(safe-area-inset-bottom,0px))}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
 .note{font-size:14px;color:var(--soft)}
 .search{width:100%;min-height:50px;padding:0 16px;border:2px solid transparent;border-radius:14px;background:var(--card);box-shadow:var(--lift);font-size:17px}
-.count{color:var(--soft);font-size:14px;margin:8px 0 4px}
+.count{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--soft);font-size:14px;margin:8px 0 4px;min-height:34px}
+.reset{flex:none;border:0;background:none;padding:6px 2px;min-height:34px;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.empty .reset{display:block;margin:10px auto 0}
+.sbox{position:relative}.sbox .search{padding-right:52px}
+.search::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.qclr{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:50%;background:none;color:var(--soft);display:grid;place-items:center;cursor:pointer}
+.qclr svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .prog{display:flex;align-items:center;gap:12px;margin:0 0 12px}
 .prog .bar{flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
 .prog .bar i{display:block;height:100%;transition:width .4s}
 .prog b{font-size:14px;white-space:nowrap}
-.filt{display:flex;gap:6px;margin:12px 0 4px;overflow-x:auto;scrollbar-width:none}
+.filt{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.filt button .n{margin-left:5px;font-weight:600;opacity:.65;font-variant-numeric:tabular-nums}
 .filt button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 9px;min-height:38px;font-size:13px;font-weight:700;color:var(--soft)}
 .filt button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 ul.list{list-style:none;margin:4px 0 0;padding:0 14px;background:var(--card);border-radius:20px;box-shadow:var(--lift)}
@@ -485,6 +492,14 @@ ul.list .open b .ni,.sc .op .ni{display:inline-block;width:16px;height:16px;marg
 ul.list li{position:relative}
 ul.list .open{padding-right:44px}
 ul.list li>.fav{position:absolute;right:-8px;top:6px}
+/* ---- Type et style des chansons (validés par le prof) ---- */
+.tfilt{display:flex;gap:8px;margin:4px 0 0}
+.sel{flex:1;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 4px 0 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:13px;font-weight:700;color:var(--soft)}
+.sel select{flex:1;min-width:0;min-height:38px;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.sel select:focus-visible{outline:none}.sel:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.sel.on{border-color:var(--ink)}
+.lvl .tag{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:999px;background:var(--raise);color:var(--ink);font-size:13px;font-weight:700}
+.sheet .lvl{flex-wrap:wrap}
 .sc .op .fi{display:inline-block;width:15px;height:15px;margin-left:6px;vertical-align:-1px;fill:currentColor;stroke:none}
 </style>
 </head>
@@ -528,9 +543,10 @@ ul.list li>.fav{position:absolute;right:-8px;top:6px}
       <div class="prog" id="prog"><div class="bar" id="progbar"><i class="s3"></i><i class="s2"></i><i class="s1"></i></div><b id="progtxt"></b></div>
       <div class="legend" id="legend"></div>
       <button class="ghost addsong" id="addSong" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter une chanson</button>
-      <input class="search" id="q" type="search" placeholder="Chercher un titre ou un mot des paroles" autocomplete="off">
-      <div class="filt" role="group" aria-label="Filtrer"><button data-f="all" aria-pressed="true">Toutes</button><button data-f="fav" aria-pressed="false">★ Favoris</button><button data-f="new" aria-pressed="false">À découvrir</button><button data-f="wip" aria-pressed="false">En cours</button><button data-f="done" aria-pressed="false">Maîtrisées</button></div>
-      <p class="count" id="count"></p>
+      <div class="sbox"><input class="search" id="q" type="search" placeholder="Chercher un titre ou un mot des paroles" autocomplete="off"><button class="qclr" id="qclr" type="button" aria-label="Effacer la recherche" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="filt" role="group" aria-label="Filtrer"><button data-f="all" aria-pressed="true">Toutes<span class="n"></span></button><button data-f="fav" aria-pressed="false">★ Favoris<span class="n"></span></button><button data-f="new" aria-pressed="false">À découvrir<span class="n"></span></button><button data-f="wip" aria-pressed="false">En cours<span class="n"></span></button><button data-f="done" aria-pressed="false">Maîtrisées<span class="n"></span></button></div>
+      <div class="tfilt"><label class="sel"><span>Type</span><select id="fType"><option value="">Tous</option></select></label><label class="sel"><span>Style</span><select id="fStyle"><option value="">Tous</option></select></label></div>
+      <div class="count"><span id="count" aria-live="polite"></span><button class="reset" id="reset" type="button" hidden>Effacer les filtres</button></div>
       <ul class="list" id="list"></ul>
     </section>
     <section class="view guide" id="v-guide" hidden>
@@ -715,6 +731,14 @@ ul.list li>.fav{position:absolute;right:-8px;top:6px}
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem('roda.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('roda.'+k,JSON.stringify(v))}catch(e){}}};
 const norm=s=>s.normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+/* Chansons renommées : ancien titre → nouveau. Les statuts, notes, favoris, tirages, refrains et paroles corrigées
+   enregistrés sous l'ancien titre suivent le nouveau (sur le téléphone et depuis le compte). Ne jamais retirer une ligne. */
+const RENAMED={'ELA JOGA CAPOEIRA':'NA LAGOA DO ABAETÉ'};
+const slugT=t=>norm(t).replace(/ /g,'-');
+function renameKeys(o,key){if(!o||typeof o!=='object')return o;
+  for(const a in RENAMED){const k0=key(a),k1=key(RENAMED[a]);if(k0 in o){if(!(k1 in o))o[k1]=o[k0];delete o[k0]}}return o}
+const renameT=t=>RENAMED[t]||t;
+function migrateUser(d){if(!d||typeof d!=='object')return d;renameKeys(d.status,norm);renameKeys(d.notes,norm);renameKeys(d.favs,norm);return d}
 const RAINBOW='linear-gradient(90deg,#ff3d6e,#ff8a1f,#ffd43b,#2fd47a,#1fb6ff,#6c5cff,#c84dff)';
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 let DATA=null,level=store.get('level','debutants'),status=store.get('status',null),cumul=store.get('cumul',false),nb=store.get('nb',2),fs=store.get('fs',20),current=null;
@@ -727,6 +751,8 @@ function pool(){
   return out;
 }
 if(!status){status={};for(const n of store.get('known',[]))status[n]=2;store.set('status',status)}
+{const m=migrateUser({status,notes:store.get('notes',{}),favs:store.get('favs',{})});status=m.status;store.set('status',status);store.set('notes',m.notes);store.set('favs',m.favs);
+  const dr=store.get('draws',{});for(const k in dr)if(dr[k]&&Array.isArray(dr[k].titles))dr[k].titles=dr[k].titles.map(renameT);store.set('draws',dr)}
 const ST=[{l:'Pas encore essayée',c:'Pas essayée',d:'Je ne l’ai pas encore travaillée'},{l:'Je connais les chœurs',c:'Chœurs',d:'Je réponds au refrain dans la roda'},{l:'Je peux la chanter en solo',c:'Solo',d:'Je chante les couplets tout seul'},{l:'Je la maîtrise',c:'Maîtrisée',d:'Je peux la lancer et la tenir dans la roda'}];
 const st=s=>status[norm(s.t)]||0;
 function setSt(s,v){const n=norm(s.t);if(v)status[n]=v;else delete status[n];store.set('status',status);touch()}
@@ -812,15 +838,22 @@ function renderDeal(anim){
 function renderList(){
   const q=norm($('q').value||''),p=pool();
   const cnt=[0,0,0,0];p.forEach(s=>cnt[st(s)]++);
-  const okF={all:()=>true,fav:(v,s)=>isFav(s),new:v=>v===0,wip:v=>v===1||v===2,done:v=>v===3}[filt];
-  const rows=p.filter(s=>(!q||norm(s.t+' '+s.x+' '+noteOf(s)).includes(q))&&okF(st(s),s));
+  const okF=FILT[filt];
+  tsOptions(p);const fT=$('fType').value,fS=$('fStyle').value;
+  /* Chaque compteur dit combien de chansons on obtiendrait en touchant ce choix, avec les autres filtres et la recherche en place. */
+  const base=p.filter(s=>!q||norm(s.t+' '+s.x+' '+noteOf(s)+' '+(s.type||'')+' '+(s.style||'')).includes(q));
+  const bF=base.filter(s=>okF(st(s),s)),bT=base.filter(s=>mTS(s,fT,fS));
+  optCount($('fType'),v=>bF.filter(s=>mTS(s,v,fS)).length);optCount($('fStyle'),v=>bF.filter(s=>mTS(s,fT,v)).length);
+  document.querySelectorAll('.filt button').forEach(b=>{b.querySelector('.n').textContent=' '+bT.filter(s=>FILT[b.dataset.f](st(s),s)).length});
+  const rows=bT.filter(s=>okF(st(s),s)),filtered=filt!=='all'||fT||fS;
+  $('reset').hidden=!filtered;$('qclr').hidden=!$('q').value;
   const bars=$('progbar').children;[3,2,1].forEach((v,i)=>bars[i].style.width=(p.length?cnt[v]/p.length*100:0)+'%');
   const wip=cnt[1]+cnt[2];$('progtxt').textContent=cnt[3]?cnt[3]+' maîtrisée'+(cnt[3]>1?'s':''):wip?wip+' en cours':'À toi de jouer';
   $('legend').innerHTML='';[[2,'en solo'],[1,'chœurs'],[0,'à découvrir']].forEach(([v,l])=>{const sp=document.createElement('span');sp.textContent=cnt[v]+' '+l;$('legend').append(sp)});
-  $('count').textContent=`${rows.length} chanson${rows.length>1?'s':''}${q?' trouvée'+(rows.length>1?'s':''):''} · touche le statut pour le changer`;
+  $('count').textContent=`${rows.length} chanson${rows.length>1?'s':''}${q||fT||fS?' trouvée'+(rows.length>1?'s':''):''}`+(fS&&fS!=='Tous styles'&&fS!=='Maculelê'?', avec celles de tous styles':'')+(fT||fS||!rows.length?'':' · touche le statut pour le changer');
   $('addSong').hidden=!profOn();
   const ul=$('list');ul.innerHTML='';
-  if(!rows.length){const li=document.createElement('li');li.className='empty';li.style.border='0';li.textContent=q?'Aucune chanson ne correspond.':{fav:'Pas encore de favori ici. Touche l’étoile d’une chanson pour la retrouver dans cette liste.',done:'Pas encore de chanson maîtrisée. Ça viendra !',wip:'Aucune chanson en cours. Pioche-en une pour commencer.',new:'Tu as déjà essayé toutes les chansons de ce niveau. Bravo !',all:'Aucune chanson.'}[filt];ul.append(li);return}
+  if(!rows.length){const li=document.createElement('li');li.className='empty';li.style.border='0';li.textContent=q||fT||fS?'Aucune chanson ne correspond'+(q?' à « '+$('q').value.trim()+' »':'')+(filt!=='all'?' dans ce filtre':'')+'.':{fav:'Pas encore de favori ici. Touche l’étoile d’une chanson pour la retrouver dans cette liste.',done:'Pas encore de chanson maîtrisée. Ça viendra !',wip:'Aucune chanson en cours. Pioche-en une pour commencer.',new:'Tu as déjà essayé toutes les chansons de ce niveau. Bravo !',all:'Aucune chanson.'}[filt];if(filtered||q){const r=document.createElement('button');r.type='button';r.className='reset';r.textContent=filtered&&q?'Tout effacer':q?'Effacer la recherche':'Effacer les filtres';r.onclick=()=>{$('q').value='';resetFilters()};li.append(r)}ul.append(li);return}
   rows.forEach(s=>{
     const li=document.createElement('li');
     const o=document.createElement('button');o.className='open';const b=document.createElement('b');b.textContent=s.t;if(noteOf(s))b.insertAdjacentHTML('beforeend',NOTESVG);const sp=document.createElement('span');sp.textContent=s.x.split('\n').find(l=>l.trim())||'';o.append(b,sp);o.onclick=()=>openSong(s,rows);
@@ -828,7 +861,21 @@ function renderList(){
   });
 }
 let filt='all',ctx=[];
-document.querySelectorAll('.filt button').forEach(b=>b.onclick=()=>{filt=b.dataset.f;document.querySelectorAll('.filt button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList()});
+/* Listes Type et Style : seulement les valeurs présentes dans le niveau, dans un ordre fixe. */
+const T_ORDER=['Corrido','Ladainha','Quadra','Chula / louvação','Música moderne','Maculelê','Pot-pourri','Autre'],S_ORDER=['Angola','Regional','Contemporânea','Tous styles','Maculelê'];
+function fillSel(sel,vals,order){const cur=sel.value,have=order.filter(v=>vals.has(v));
+  if(sel.dataset.k!==have.join('|')){sel.dataset.k=have.join('|');sel.replaceChildren(new Option('Tous',''),...have.map(v=>new Option(v,v)))}
+  sel.value=have.includes(cur)?cur:'';sel.closest('.sel').classList.toggle('on',!!sel.value)}
+function tsOptions(p){fillSel($('fType'),new Set(p.map(s=>s.type).filter(Boolean)),T_ORDER);fillSel($('fStyle'),new Set(p.map(s=>s.style).filter(Boolean)),S_ORDER)}
+const FILT={all:()=>true,fav:(v,s)=>isFav(s),new:v=>v===0,wip:v=>v===1||v===2,done:v=>v===3};
+/* Un style inclut les chansons « Tous styles », sauf le Maculelê. */
+const mTS=(s,t,y)=>(!t||s.type===t)&&(!y||s.style===y||(s.style==='Tous styles'&&y!=='Maculelê'));
+function optCount(sel,f){for(const o of sel.options)if(o.value){const n=f(o.value);o.textContent=o.value+' · '+n;o.disabled=!n&&!o.selected}}
+function setFilt(f){filt=f;document.querySelectorAll('.filt button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===f))}
+function resetFilters(){setFilt('all');$('fType').value='';$('fStyle').value='';renderList()}
+$('fType').onchange=$('fStyle').onchange=renderList;$('reset').onclick=resetFilters;
+$('qclr').onclick=()=>{$('q').value='';renderList();$('q').focus()};
+document.querySelectorAll('.filt button').forEach(b=>b.onclick=()=>{setFilt(b.dataset.f);renderList()});
 function syncSt(){fillOpts($('s-opts'),current,()=>syncSt());$('s-chip').replaceChildren(chip(current,syncSt))}
 
 
@@ -863,8 +910,9 @@ const idb=(()=>{let db=null;const open=()=>db||(db=new Promise((ok,ko)=>{try{con
 const REM={};const slugOf=s=>norm(s.t).replace(/ /g,'-');
 const srcOf=s=>s&&(LOC[norm(s.t)]||REM[slugOf(s)]||s.a)||'';
 const recTotal=()=>new Set([...Object.keys(REM),...Object.keys(LOC).map(k=>k.replace(/ /g,'-'))]).size;
-function setRemote(list){for(const k in REM)delete REM[k];for(const k in list||{})REM[k]='fb:'+k+':'+list[k];$('recCount').textContent=recTotal();if(DATA){renderDeal(false);renderList();if(current){setupPlayer(current);recSetup(current)}}}
-async function loadLocal(){try{const all=await idb.all();for(const k in all)LOC[k]=URL.createObjectURL(all[k])}catch(e){}$('recCount').textContent=recTotal()}
+function setRemote(list){for(const k in REM)delete REM[k];for(const k in list||{})REM[k]='fb:'+k+':'+list[k];
+  renameKeys(REM,slugT);$('recCount').textContent=recTotal();if(DATA){renderDeal(false);renderList();if(current){setupPlayer(current);recSetup(current)}}}
+async function loadLocal(){try{const all=await idb.all();for(const k in all)LOC[k]=URL.createObjectURL(all[k]);renameKeys(LOC,norm)}catch(e){}$('recCount').textContent=recTotal()}
 async function uploadRefrain(s,blob){
   if(!window.FB||!profOK)throw new Error('offline');
   if(blob.size>950000)throw new Error('big');
@@ -873,7 +921,7 @@ async function uploadRefrain(s,blob){
 }
 /* Paroles modifiées par le prof : edits/{slug} dans Firestore, appliquées par-dessus songs.json. */
 let EDITS={};const ORIG={};
-function applyEdits(map){EDITS=map||{};if(!DATA)return;
+function applyEdits(map){EDITS=renameKeys({...(map||{})},slugT);if(!DATA)return;
   for(const lv of DATA.levels)lv.songs=lv.songs.filter(s=>!s._add);
   for(const k in EDITS){const e=EDITS[k];if(!e.add||typeof e.x!=='string')continue;const ids=new Set([...(e.levels||[]),'tout']);
     for(const lv of DATA.levels)if(ids.has(lv.id)){const s={t:e.t,x:e.x,c:e.c||[],_add:1};if(e.yt)s.yt=e.yt;lv.songs.push(s);lv.songs.sort((a,b)=>norm(a.t).localeCompare(norm(b.t)))}}
@@ -1020,7 +1068,8 @@ function setupPlayer(s){
   syncAU();
 }
 function openSong(s,list){
-  if(list)ctx=list;if(!current||current.t!==s.t)memoShown=new Set();current=s;const ix=ctx.findIndex(x=>x.t===s.t);$('prev').disabled=ix<=0;$('next').disabled=ix<0||ix>=ctx.length-1;$('s-title').textContent=s.t;{const LV=DATA.levels.find(x=>x.name===s.lv)||DATA.levels[lvIndex()];const d=document.createElement('span');d.className='dot';d.style.background=knotBg(LV);const t=document.createElement('span');t.textContent=s.lv;$('s-lvl').replaceChildren(d,t)}renderLyrics(s);
+  if(list)ctx=list;if(!current||current.t!==s.t)memoShown=new Set();current=s;const ix=ctx.findIndex(x=>x.t===s.t);$('prev').disabled=ix<=0;$('next').disabled=ix<0||ix>=ctx.length-1;$('s-title').textContent=s.t;{const LV=DATA.levels.find(x=>x.name===s.lv)||DATA.levels[lvIndex()];const d=document.createElement('span');d.className='dot';d.style.background=knotBg(LV);const t=document.createElement('span');t.textContent=s.lv;$('s-lvl').replaceChildren(d,t);
+    for(const v of [s.type,s.style].filter((v,i,a)=>v&&a.indexOf(v)===i)){const g=document.createElement('span');g.className='tag';g.textContent=v;$('s-lvl').append(g)}}renderLyrics(s);
   {const own=/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(s.yt||'');$('s-yt').href=own?s.yt:'https://www.youtube.com/results?search_query='+encodeURIComponent('capoeira '+s.t.toLowerCase());$('s-ytl').textContent=own?'Voir la vidéo':'Écouter sur YouTube';$('s-yts').textContent=own?'La version choisie par le prof':'Chercher des versions de cette chanson'}
   recReset();recOpen=false;$('rec').hidden=true;setupPlayer(s);recSetup(s);syncSt();favSync($('s-fav'),s);$('sheet').style.setProperty('--fs',fs+'px');$('s-note').value=noteOf(s);$('s-ns').textContent='';
   if($('sheet').hidden)layerOpen('sheet',closeSong);
@@ -1192,8 +1241,8 @@ $('onb').addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefaul
 window.RODA={
   onUser:async(u,ph)=>{await setUser(u,ph);renderAcct();if(document.body.dataset.view==='profil')renderProfil()},
   local:()=>({status,notes,favs,name:store.get('name',''),level,at:store.get('at',0)}),
-  apply:d=>{if(!d)return;if(d.status&&typeof d.status==='object'){status=d.status;store.set('status',status)}if(d.notes&&typeof d.notes==='object'){notes=d.notes;store.set('notes',notes);if(current&&document.activeElement!==$('s-note'))$('s-note').value=noteOf(current)}if(d.favs&&typeof d.favs==='object'){favs=d.favs;store.set('favs',favs);if(current)favSync($('s-fav'),current)}if(typeof d.name==='string')store.set('name',d.name);if(d.level&&DATA&&DATA.levels.some(l=>l.id===d.level)){level=d.level;store.set('level',level);applyLevel()}store.set('at',d.at||Date.now());if(DATA){renderList();renderDeal(false);if(document.body.dataset.view==='profil')renderProfil();if(current)syncSt()}renderAcct()},
-  merge:d=>{const s={...(d&&d.status||{})};for(const k in status)s[k]=Math.max(s[k]||0,status[k]);const n={...(d&&d.notes||{}),...notes};return{status:s,notes:n,favs:{...(d&&d.favs||{}),...favs},name:store.get('name','')||d&&d.name||'',level:store.get('level',null)||d&&d.level||level,at:Date.now()}},
+  apply:d=>{if(!d)return;migrateUser(d);if(d.status&&typeof d.status==='object'){status=d.status;store.set('status',status)}if(d.notes&&typeof d.notes==='object'){notes=d.notes;store.set('notes',notes);if(current&&document.activeElement!==$('s-note'))$('s-note').value=noteOf(current)}if(d.favs&&typeof d.favs==='object'){favs=d.favs;store.set('favs',favs);if(current)favSync($('s-fav'),current)}if(typeof d.name==='string')store.set('name',d.name);if(d.level&&DATA&&DATA.levels.some(l=>l.id===d.level)){level=d.level;store.set('level',level);applyLevel()}store.set('at',d.at||Date.now());if(DATA){renderList();renderDeal(false);if(document.body.dataset.view==='profil')renderProfil();if(current)syncSt()}renderAcct()},
+  merge:d=>{migrateUser(d);const s={...(d&&d.status||{})};for(const k in status)s[k]=Math.max(s[k]||0,status[k]);const n={...(d&&d.notes||{}),...notes};return{status:s,notes:n,favs:{...(d&&d.favs||{}),...favs},name:store.get('name','')||d&&d.name||'',level:store.get('level',null)||d&&d.level||level,at:Date.now()}},
   synced:uid=>store.get('uid','')===uid,markSynced:uid=>store.set('uid',uid),
   refrains:setRemote,
   edits:applyEdits
