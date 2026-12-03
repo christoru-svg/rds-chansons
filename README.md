@@ -4,6 +4,9 @@ Appli web (PWA) pour apprendre les chansons et la musique de la capoeira, pour l
 
 - **Piocher** : tire au hasard des chansons à travailler pour le prochain cours.
 - **Chansons** : les paroles par niveau (débutants, intermédiaires, avancés), chœurs en gras, lien YouTube et refrain enregistré par le prof.
+  - **Favoris** : l’étoile sur chaque chanson ; le filtre « ★ Favoris » les regroupe. Synchronisés avec le compte, comme les statuts et les notes.
+  - **Mémo** : masque les paroles (tout, les couplets ou les chœurs) ; on touche une ligne pour la révéler.
+  - Glisser à gauche ou à droite pour changer de chanson ; l’écran reste allumé pendant la lecture (réglable) ; le bouton retour du téléphone ferme la chanson.
 - **Toques** : les sons et les rythmes du berimbau.
 - **Plus** : profil, paramètres, guide (types de chansons, prononciation).
 
